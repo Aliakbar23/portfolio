@@ -9,6 +9,3 @@ coverage/
 
 # Large video files (>25MB, exceed GitHub limit - host externally)
 public/semi_video.mp4
-
-# Temporary ignore to push incrementally
-public/
