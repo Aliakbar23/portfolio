@@ -1,0 +1,240 @@
+@import "tailwindcss";
+
+:root {
+  --font-sans: "Syne", sans-serif;
+  --font-mono: "Syne Mono", monospace;
+  --font-body: "DM Sans", sans-serif;
+}
+
+:root {
+  --bg: #080810;
+  --bg2: #0d0d1a;
+  --surf: #12121f;
+  --surf2: #1a1a2e;
+  --b: rgba(255, 255, 255, 0.06);
+  --b2: rgba(255, 255, 255, 0.11);
+  --t: #f0f0ff;
+  --t2: #8080aa;
+  --t3: #40405a;
+  --s1: #ff4d6d;
+  --s1g: #ff8fa3;
+  --s2: #ff9e00;
+  --s2g: #ffca6e;
+  --s3: #c8f03c;
+  --s3g: #e0ff80;
+  --s4: #00e5ff;
+  --s4g: #80f0ff;
+  --s5: #bf6bff;
+  --s5g: #dfa8ff;
+  --s6: #00ffa3;
+  --s6g: #80ffd0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+  background-color: var(--bg);
+  color: var(--t);
+  overflow-x: hidden;
+}
+
+/* ── Custom Selection Style ── */
+::selection {
+  background: rgba(0, 229, 255, 0.3);
+  color: #fff;
+}
+
+/* ── Grain ── */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9000;
+  opacity: 0.35;
+}
+
+/* ── Hide scrollbar entirely for clean aesthetics but keep utility ── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--b2);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--t3);
+}
+
+
+
+/* ── Marquee Animation ── */
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-25%);
+  }
+}
+
+/* ── Shake Animation (Wrong Answer) ── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.animate-shake {
+  animation: shake 0.2s ease-in-out 2;
+}
+
+/* ── Pulse Glow (Correct Answer) ── */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(16, 185, 129, 0.8);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 1.5s infinite;
+}
+
+/* ── Moving Ambient Glow Blobs ── */
+@keyframes float-slow-1 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(40px, -60px) scale(1.15);
+  }
+  66% {
+    transform: translate(-30px, 30px) scale(0.9);
+  }
+}
+
+@keyframes float-slow-2 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(-50px, 50px) scale(1.2);
+  }
+}
+
+.animate-float-1 {
+  animation: float-slow-1 14s ease-in-out infinite;
+}
+
+.animate-float-2 {
+  animation: float-slow-2 18s ease-in-out infinite;
+}
+
+/* ── Shimmer Sweep (Metal/Glass shine) — plays ONCE only on entry ── */
+@keyframes shimmer-sweep {
+  0% { left: -150%; opacity: 1; }
+  80% { opacity: 1; }
+  100% { left: 150%; opacity: 0; }
+}
+
+.animate-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.animate-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.07) 20%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(255, 255, 255, 0.07) 80%,
+    transparent
+  );
+  transform: skewX(-20deg);
+  /* Play once, then stay at the end position (opacity 0) */
+  animation: shimmer-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.2s 1 forwards;
+  pointer-events: none;
+}
+
+/* ── Icon Rotator & Cyber Bounce ── */
+.icon-rotate-hover {
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+}
+
+.group:hover .icon-rotate-hover,
+button:hover .icon-rotate-hover {
+  transform: rotate(360deg) scale(1.15);
+}
+
+.icon-pulse-glowing {
+  animation: icon-pulse-glowing 2s infinite ease-in-out;
+}
+
+@keyframes icon-pulse-glowing {
+  0%, 100% {
+    filter: drop-shadow(0 0 2px currentColor) opacity(0.8);
+  }
+  50% {
+    filter: drop-shadow(0 0 10px currentColor) opacity(1);
+  }
+}
+
+/* ── Cyber Option Glow Slide ── */
+.option-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.option-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 3px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  transform: scaleY(0);
+}
+
+.option-btn:hover::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+/* ── Slow Spin for Cyber Icons ── */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 12s linear infinite;
+}

@@ -1,0 +1,940 @@
+{
+  "semesters": [
+    {
+      "id": "semester-1",
+      "number": "01",
+      "colorKey": "s1",
+      "iconName": "Sprout",
+      "title": "The Beginning",
+      "shortDesc": "Awal mula masuk kuliah. Pertama kali kenalan dengan dunia pemrograman dan logika komputer dasar.",
+      "fullDescription": [
+        "Semester pertama adalah gerbang awal saya memasuki dunia informatika secara formal. Di sini saya diperkenalkan dengan bagaimana cara komputer memproses instruksi, merancang logika pemecahan masalah melalui flowchart dan pseudocode, serta mengimplementasikannya secara langsung.",
+        "Momen paling mendebarkan sekaligus memuaskan adalah ketika program C pertama saya berjalan dengan sukses tanpa error sintaks. Fase ini meletakkan fondasi logika pemikiran komputasional mendalam yang terus saya bawa hingga saat ini."
+      ],
+      "topics": [
+        "programming",
+        "logic"
+      ],
+      "tags": [
+        "Algoritma & Pemrograman",
+        "Logika Informatika",
+        "Matematika Diskrit"
+      ],
+      "materials": [
+        {
+          "name": "Pendidikan Agama Islam",
+          "description": "Pembelajaran nilai-nilai keislaman, akhlak mulia, dan etika kehidupan dalam konteks akademik dan profesional.",
+          "iconName": "BookOpen"
+        },
+        {
+          "name": "Pengantar Teknologi Informasi",
+          "description": "Pengenalan dasar TI: perangkat keras, perangkat lunak, jaringan komputer, dan perkembangan teknologi digital modern.",
+          "iconName": "Monitor"
+        },
+        {
+          "name": "Matematika Dasar",
+          "description": "Konsep dasar matematika meliputi aljabar, fungsi, trigonometri, dan pengantar kalkulus untuk kebutuhan bidang informatika.",
+          "iconName": "Calculator"
+        },
+        {
+          "name": "Komputer Desain",
+          "description": "Prinsip desain grafis digital menggunakan perangkat lunak Adobe Photoshop dan Illustrator untuk keperluan multimedia.",
+          "iconName": "Palette"
+        },
+        {
+          "name": "Algoritma Pemrograman",
+          "description": "Dasar-dasar algoritma, flowchart, pseudocode, dan implementasi logika pemrograman menggunakan bahasa C.",
+          "iconName": "Code2"
+        },
+        {
+          "name": "Arsitek Komputer",
+          "description": "Struktur dan cara kerja sistem komputer: ALU, register, memori cache, dan alur eksekusi instruksi prosesor modern.",
+          "iconName": "Cpu"
+        }
+      ],
+      "projects": [
+        {
+          "name": "Desain Gift Voucher F45 — Adobe Illustrator",
+          "description": "Desain poster Gift Voucher untuk F45 Training dengan dua sisi (depan & belakang). Dibuat menggunakan Adobe Illustrator dengan teknik layouting profesional, manipulasi tipografi, pengolahan gambar, dan perpaduan warna brand yang konsisten.",
+          "image": "/sem1_ai_poster_front.jpg",
+          "backImage": "/sem1_ai_poster_back.jpg",
+          "tags": [
+            "Adobe Illustrator",
+            "Desain Grafis",
+            "Poster"
+          ]
+        },
+        {
+          "name": "Poster Match Day — Indonesia vs Thailand",
+          "description": "Desain poster olahraga bertema 'Match Day' antara Indonesia dan Thailand yang dibuat sepenuhnya menggunakan Microsoft PowerPoint. Proyek ini melatih teknik penataan tata letak (layouting), manipulasi bentuk (shape), perpaduan warna, dan pemilihan aset visual.",
+          "image": "/sem1_matchday_poster.jpg",
+          "workspaceImage": "/sem1_matchday_ppt.png",
+          "tags": [
+            "PowerPoint",
+            "Desain Grafis",
+            "Poster (JPG)"
+          ]
+        },
+        {
+          "name": "Video Pembuatan Desain di PowerPoint",
+          "description": "Video tutorial proses pembuatan desain grafis kreatif memanfaatkan fitur-fitur di Microsoft PowerPoint. Menunjukkan alur kerja penyusunan shape, pewarnaan, dan rendering hasil akhir desain.",
+          "image": "/sem1_ppt_home.png",
+          "videoUrl": "/semi_video.mp4",
+          "tags": [
+            "PowerPoint",
+            "Video Tutorial",
+            "Desain"
+          ]
+        },
+        {
+          "name": "Tugas Makalah Pendidikan Agama Islam",
+          "description": "Makalah akademik mata kuliah Pendidikan Agama Islam yang membahas nilai-nilai keislaman, etika profesional, dan integrasi moral spiritual dalam dunia teknologi informasi.",
+          "downloadUrl": "/docs/semi_pai.pdf",
+          "tags": [
+            "Word → PDF",
+            "Makalah",
+            "PAI"
+          ]
+        },
+        {
+          "name": "Tugas Matematika Dasar",
+          "description": "Dokumen tugas mata kuliah Matematika Dasar yang mencakup konsep aljabar, fungsi, trigonometri, dan pengantar kalkulus untuk kebutuhan bidang informatika.",
+          "downloadUrl": "/docs/semi_mat.pdf",
+          "tags": [
+            "Word → PDF",
+            "Tugas",
+            "Matematika"
+          ]
+        },
+        {
+          "name": "Simulasi Rangkaian Logika Digital — Electronics Workbench (EWB)",
+          "description": "Video demonstrasi simulasi gerbang logika dasar dan rangkaian adder/subtractor menggunakan software Electronics Workbench (EWB) untuk mata kuliah Arsitektur Komputer. Menampilkan pengujian input-output secara interaktif.",
+          "image": "/sem1.png",
+          "videoUrl": "/semi_arkom.mp4",
+          "tags": [
+            "EWB",
+            "Arsitektur Komputer",
+            "Simulasi Rangkaian",
+            "Video Tutorial"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "/sem1_ai_poster_front.jpg",
+          "caption": "Sisi Depan — Desain Gift Voucher F45 Training (Adobe Illustrator)"
+        },
+        {
+          "url": "/sem1_ai_poster_back.jpg",
+          "caption": "Sisi Belakang — Desain Gift Voucher F45 Training (Adobe Illustrator)"
+        },
+        {
+          "url": "/sem1_matchday_poster.jpg",
+          "caption": "Hasil Desain Akhir Poster Match Day Indonesia vs Thailand (Format JPG)"
+        },
+        {
+          "url": "/sem1_matchday_ppt.png",
+          "caption": "Proses Kerja & Editing Desain Poster di Microsoft PowerPoint"
+        }
+      ],
+      "courses": [
+        {
+          "name": "Pendidikan Agama Islam",
+          "sks": 2,
+          "grade": "A"
+        },
+        {
+          "name": "Pengantar Teknologi Informasi",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Matematika Dasar",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Komputer Desain",
+          "sks": 2,
+          "grade": "A"
+        },
+        {
+          "name": "Algoritma Pemrograman",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Arsitek Komputer",
+          "sks": 3,
+          "grade": "A"
+        }
+      ]
+    },
+    {
+      "id": "semester-2",
+      "number": "02",
+      "colorKey": "s2",
+      "iconName": "Ruler",
+      "title": "Getting Deeper",
+      "shortDesc": "Eksplorasi struktur data tingkat lanjut dan adopsi paradigma Pemrograman Berorientasi Objek (OOP).",
+      "fullDescription": [
+        "Memasuki semester kedua, materi perkuliahan menjadi jauh lebih dinamis. Saya ditantang untuk merancang penyimpanan data yang efisien di memori menggunakan konsep pointer, membandingkan performa struktur data linear seperti stack, queue, dan linked list.",
+        "Selain itu, paradigma Object-Oriented Programming (OOP) mengajarkan saya cara mendesain arsitektur program yang rapi, modular, dan reusable melalui relasi kelas, enkapsulasi, warisan, serta polimorfisme dalam Java."
+      ],
+      "topics": [
+        "programming",
+        "oop",
+        "datastructure"
+      ],
+      "tags": [
+        "Struktur Data",
+        "OOP Java",
+        "Algoritma Pencarian & Pengurutan"
+      ],
+      "materials": [
+        {
+          "name": "Metode Numerik",
+          "description": "Teknik penyelesaian permasalahan matematika secara numerik: interpolasi, integrasi numerik, dan persamaan diferensial.",
+          "iconName": "Hash"
+        },
+        {
+          "name": "Pemrograman Berorientasi Objek",
+          "description": "Paradigma OOP menggunakan Java: class, object, encapsulation, inheritance, polymorphism, dan abstract class.",
+          "iconName": "Boxes"
+        },
+        {
+          "name": "Interaksi Manusia dan Komputer",
+          "description": "Prinsip desain antarmuka UI/UX, ergonomi perangkat lunak, dan evaluasi usabilitas sistem interaktif digital.",
+          "iconName": "MousePointer"
+        },
+        {
+          "name": "RPL",
+          "description": "Rekayasa Perangkat Lunak: metodologi Agile/Scrum, perancangan diagram UML, SDLC, dan pengujian sistem perangkat lunak.",
+          "iconName": "GitBranch"
+        },
+        {
+          "name": "Algoritma v.2",
+          "description": "Lanjutan algoritma dan struktur data: pointer, linked list, stack, queue, binary tree, dan analisis kompleksitas algoritma.",
+          "iconName": "Layers"
+        },
+        {
+          "name": "Animasi 2D",
+          "description": "Teknik animasi 2 dimensi: prinsip animasi dasar, tweening, keyframe, dan produksi menggunakan software animasi digital.",
+          "iconName": "Film"
+        }
+      ],
+      "projects": [
+        {
+          "name": "Sistem Informasi Akademik Berbasis OOP Java",
+          "description": "Laporan analisis dan implementasi program Sistem Informasi Akademik berbasis Java menggunakan konsep Pemrograman Berorientasi Objek (OOP) tingkat lanjut seperti Inheritance (pewarisan), Polymorphism (polimorfisme), Encapsulation, dan Abstraction.",
+          "image": "/sem2_java_oop.png",
+          "downloadUrl": "/semester2/semi_pbo.pdf",
+          "tags": [
+            "Java",
+            "OOP",
+            "Polymorphism",
+            "Inheritance",
+            "PDF"
+          ]
+        },
+        {
+          "name": "Penyelesaian Matematis Secara Numerik — Simpson 1/3 & Trapezoid",
+          "description": "Laporan penyelesaian matematis menggunakan Metode Simpson 1/3 dan Metode Trapezoid untuk menghitung luas area di bawah kurva y = sin(x) dari x = -π hingga x = π secara terkomputerisasi.",
+          "image": "/sem2_numerik.png",
+          "downloadUrl": "/semester2/semi_metodenumerik.pdf",
+          "tags": [
+            "Metode Numerik",
+            "Simpson 1/3",
+            "Trapezoid",
+            "Kalkulus",
+            "PDF"
+          ]
+        },
+        {
+          "name": "Analisis & Rancangan UI/UX Aplikasi Sewa Lapangan",
+          "description": "Dokumen laporan perancangan antarmuka pengguna (UI/UX) untuk Aplikasi Sewa Lapangan Olahraga. Mencakup tahap Eksplorasi (UTS) seperti wawancara, observasi, dan survei pengguna, serta Laporan Pengembangan & Evaluasi Produk Akhir (UAS).",
+          "image": "/sem2_imk.png",
+          "downloadUrl": "/semester2/semi_imk1.pdf",
+          "downloadUrl2": "/semester2/semi_imk2.pdf",
+          "tags": [
+            "IMK",
+            "UI/UX Design",
+            "User Exploration",
+            "System Prototype",
+            "PDF"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "/sem2_java_oop.png",
+          "caption": "Implementasi Sistem Informasi Akademik Berbasis OOP Java (Inheritance & Polymorphism)"
+        },
+        {
+          "url": "/sem2_numerik.png",
+          "caption": "Visualisasi Metode Numerik Simpson 1/3 & Trapezoid untuk Integrasi Kurva Sinus"
+        },
+        {
+          "url": "/sem2_imk.png",
+          "caption": "Hasil Perancangan UI/UX Aplikasi Sewa Lapangan Olahraga (Eksplorasi & Evaluasi)"
+        }
+      ],
+      "courses": [
+        {
+          "name": "Metode Numerik",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Pemrograman Berorientasi Objek",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Interaksi Manusia dan Komputer",
+          "sks": 2,
+          "grade": "A"
+        },
+        {
+          "name": "RPL",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Algoritma v.2",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Animasi 2D",
+          "sks": 2,
+          "grade": "A"
+        }
+      ]
+    },
+    {
+      "id": "semester-3",
+      "number": "03",
+      "colorKey": "s3",
+      "iconName": "Zap",
+      "title": "Level Up",
+      "shortDesc": "Mulai merambah ke pengembangan web statis dinamis serta pemodelan basis data relasional formal.",
+      "fullDescription": [
+        "Semester ketiga merupakan titik balik dari pemrograman konsol ke pembuatan aplikasi berantarmuka web yang interaktif. Saya belajar memadukan HTML5, CSS3, dan DOM Manipulation JavaScript untuk menciptakan tampilan responsif.",
+        "Di saat yang sama, pemahaman basis data relasional dilatih dengan merancang Entity Relationship Diagram (ERD), melakukan normalisasi 1NF hingga 3NF, serta mengeksekusi sintaks SQL kompleks di RDBMS MySQL."
+      ],
+      "topics": [
+        "web",
+        "database"
+      ],
+      "tags": [
+        "Web Development",
+        "Database",
+        "HTML/CSS",
+        "SQL"
+      ],
+      "materials": [
+        {
+          "name": "Jaringan Komputer",
+          "description": "Konsep jaringan komputer, model OSI/TCP-IP, routing, switching, konfigurasi dasar, dan keamanan jaringan.",
+          "iconName": "Wifi"
+        },
+        {
+          "name": "Pemrograman GUI",
+          "description": "Pengembangan antarmuka grafis menggunakan Java Swing/JavaFX untuk aplikasi desktop berbasis komponen visual.",
+          "iconName": "LayoutTemplate"
+        },
+        {
+          "name": "Matematika Diskrit",
+          "description": "Teori himpunan, logika proposisional, relasi, fungsi, rekursi, kombinatorika, dan teori graf untuk komputasi.",
+          "iconName": "Calculator"
+        },
+        {
+          "name": "Client Side Programming",
+          "description": "Pengembangan sisi klien menggunakan HTML5, CSS3, JavaScript ES6+, dan manipulasi DOM secara interaktif dinamis.",
+          "iconName": "Globe"
+        },
+        {
+          "name": "Sistem Operasi",
+          "description": "Manajemen proses, memori virtual, sistem file, scheduling CPU, deadlock, dan konsep dasar kernel operating system.",
+          "iconName": "Terminal"
+        },
+        {
+          "name": "Basis Data",
+          "description": "Perancangan ERD, normalisasi database, DDL/DML SQL, transaksi ACID, dan query lanjutan di RDBMS MySQL.",
+          "iconName": "Database"
+        }
+      ],
+      "projects": [
+        {
+          "name": "Website Interaktif Client-Side Programming (UAS-CSP)",
+          "description": "Aplikasi web interaktif client-side yang dikembangkan menggunakan HTML5, CSS3, dan JavaScript DOM Manipulation modern sebagai tugas akhir (UAS) mata kuliah Client Side Programming.",
+          "image": "/sem3_csp.png",
+          "projectUrl": "https://aliakbar23.github.io/UAS-CSP/",
+          "tags": [
+            "HTML5",
+            "CSS3",
+            "JavaScript",
+            "Client Side"
+          ]
+        },
+        {
+          "name": "Website Portofolio Responsif — Bootstrap",
+          "description": "Website portofolio pribadi responsif yang dirancang menggunakan framework CSS Bootstrap. Memanfaatkan sistem grid Bootstrap, komponen navigasi, dan tata letak yang mobile-friendly.",
+          "image": "/sem3_bootstrap.png",
+          "projectUrl": "https://boostrap-blush.vercel.app/",
+          "tags": [
+            "Bootstrap",
+            "CSS Framework",
+            "Responsive Design"
+          ]
+        },
+        {
+          "name": "Video Penjelasan & Demonstrasi Pemrograman GUI Java",
+          "description": "Video tutorial dan demonstrasi pembuatan aplikasi desktop berbasis Graphical User Interface (GUI) menggunakan Java Swing. Menjelaskan penataan komponen visual, event handling, dan alur kerja aplikasi.",
+          "image": "/sem3_gui_java.png",
+          "videoUrl": "https://drive.google.com/file/d/1ufgkvWBBvaZVpJtXWoV9UJvv9DBcF-8F/view?usp=drive_link",
+          "tags": [
+            "Java Swing",
+            "Pemrograman GUI",
+            "Desktop App",
+            "Video Tutorial"
+          ]
+        },
+        {
+          "name": "Laporan Perancangan & Implementasi Basis Data Relasional",
+          "description": "Dokumen laporan ujian akhir semester (UAS) mata kuliah Basis Data yang mencakup perancangan Entity Relationship Diagram (ERD), proses normalisasi data, serta penulisan query DDL/DML SQL formal di RDBMS MySQL.",
+          "image": "/sem3_database.png",
+          "downloadUrl": "/semester3/UAS_Basisdata.pdf",
+          "tags": [
+            "Basis Data",
+            "ERD",
+            "Normalisasi",
+            "SQL",
+            "PDF"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "/sem3_csp.png",
+          "caption": "Tampilan Aplikasi Web Interaktif UAS Client Side Programming (HTML5 + JS)"
+        },
+        {
+          "url": "/sem3_bootstrap.png",
+          "caption": "Desain Website Portofolio Responsif Berbasis Bootstrap CSS Framework"
+        },
+        {
+          "url": "/sem3_gui_java.png",
+          "caption": "Aplikasi Desktop GUI Java Swing — Komponen Visual & Event Handling"
+        },
+        {
+          "url": "/sem3_database.png",
+          "caption": "Perancangan ERD & Query DDL/DML SQL di RDBMS MySQL (UAS Basis Data)"
+        }
+      ],
+      "courses": [
+        {
+          "name": "Jaringan Komputer",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Pemrograman GUI",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Matematika Diskrit",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Client Side Programming",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Sistem Operasi",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Basis Data",
+          "sks": 3,
+          "grade": "A"
+        }
+      ]
+    },
+    {
+      "id": "semester-4",
+      "number": "04",
+      "colorKey": "s4",
+      "iconName": "Wrench",
+      "title": "Building Things",
+      "shortDesc": "Penerapan framework web modern full-stack, RESTful API, version control Git, dan konsep rekayasa perangkat lunak.",
+      "fullDescription": [
+        "Semester empat mempercepat akselerasi saya dalam membangun produk nyata berskala industri. Konsep MVC (Model-View-Controller) dipelajari secara mendalam melalui Laravel, didampingi pembuatan API modern yang efisien.",
+        "Saya juga belajar membagi tugas pengembangan secara kolaboratif menggunakan version control Git di GitHub, serta menerapkan tahapan software development life cycle (SDLC) yang rapi."
+      ],
+      "topics": [
+        "web",
+        "fullstack",
+        "database"
+      ],
+      "tags": [
+        "Full Stack",
+        "Backend API",
+        "REST API",
+        "Git Collaboration"
+      ],
+      "materials": [
+        {
+          "name": "Riset Operasi",
+          "description": "Pemodelan optimasi linier, metode simpleks, transportasi, dan penugasan untuk pengambilan keputusan berbasis data.",
+          "iconName": "BarChart"
+        },
+        {
+          "name": "Virtual Reality and Augmented Reality",
+          "description": "Konsep dan implementasi teknologi VR/AR menggunakan Unity, pengembangan immersive experience, dan spatial computing.",
+          "iconName": "Scan"
+        },
+        {
+          "name": "Kecerdasan Buatan",
+          "description": "Algoritma AI klasik: searching, knowledge representation, inferensi logika, machine learning dasar, dan neural network.",
+          "iconName": "Brain"
+        },
+        {
+          "name": "Computer Aided Design",
+          "description": "Perancangan teknik berbantuan komputer menggunakan AutoCAD dan software CAD untuk desain 2D/3D berpresisi tinggi.",
+          "iconName": "Ruler"
+        },
+        {
+          "name": "Basis Data Lanjut",
+          "description": "Query lanjutan, stored procedure, trigger, indexing, optimasi performa database, dan konsep database terdistribusi.",
+          "iconName": "Database"
+        },
+        {
+          "name": "Computer Vision",
+          "description": "Pengolahan dan analisis citra digital: deteksi tepi, segmentasi, klasifikasi objek dengan OpenCV dan Python.",
+          "iconName": "Eye"
+        },
+        {
+          "name": "Server Side Programming",
+          "description": "Pengembangan backend menggunakan PHP/Laravel: routing MVC, ORM Eloquent, REST API, dan autentikasi token JWT.",
+          "iconName": "Server"
+        }
+      ],
+      "projects": [
+        {
+          "name": "Virtual Reality & Augmented Reality (VR/AR) - Tour Kampus Interaktif",
+          "description": "Aplikasi Virtual Tour Kampus interaktif berbasis web 3D. Memadukan teknologi Virtual Reality dan Augmented Reality untuk menghadirkan pengalaman navigasi ruang spatial yang imersif dan interaktif langsung dari peramban.",
+          "image": "/sem4_vrar.png",
+          "projectUrl": "https://aliakbar23.github.io/VRAR/",
+          "tags": [
+            "WebVR",
+            "A-Frame",
+            "Three.js",
+            "VR/AR"
+          ]
+        },
+        {
+          "name": "Desain 3D Rumah Tinggal Sederhana — CAD",
+          "description": "Model rancangan teknik 3D presisi tinggi untuk rumah tinggal satu lantai modern minimalis. Dibuat menggunakan perangkat lunak Computer Aided Design (CAD) dengan memperhatikan detail structural, elevasi, tata letak ruang, serta perbandingan skala arsitektur riil.",
+          "image": "/sem4_cad_house.png",
+          "tags": [
+            "AutoCAD",
+            "3D Modeling",
+            "CAD Design",
+            "Arsitektur"
+          ]
+        },
+        {
+          "name": "Website Portofolio Perjalanan Belajar Interaktif (My Journey v1)",
+          "description": "Website portofolio interaktif cyberpunk bertema visual gelap futuristik untuk menampilkan rekam jejak akademis selama 6 semester kuliah. Dilengkapi portal diagnostik nilai, kuis interaktif silabus, serta media center proyek multimedia.",
+          "image": "/sem4_ali_three_beta.png",
+          "projectUrl": "https://ali-three-beta.vercel.app/",
+          "tags": [
+            "React",
+            "Vite",
+            "TypeScript",
+            "Tailwind v4",
+            "Motion"
+          ]
+        },
+        {
+          "name": "Website Dark Blush Landing Page",
+          "description": "Desain dan implementasi landing page bertema 'Dark Blush' yang memadukan desain antarmuka gelap minimalis dengan aksen warna merah muda (blush pink) yang elegan. Menerapkan tata letak responsif, efek glassmorphism, dan micro-animations interaktif.",
+          "image": "/sem4_darkkk_blush.png",
+          "projectUrl": "https://darkkk-blush.vercel.app/",
+          "tags": [
+            "Web Design",
+            "Responsive UI",
+            "Glassmorphism",
+            "Blush Theme"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "/sem4_vrar.png",
+          "caption": "Antarmuka Imersif Aplikasi Virtual Reality & Augmented Reality (VR/AR) Campus Tour"
+        },
+        {
+          "url": "/sem4_cad_house.png",
+          "caption": "Visualisasi Model 3D Rumah Tinggal Modern Minimalis Hasil Rancangan CAD"
+        },
+        {
+          "url": "/sem4_ali_three_beta.png",
+          "caption": "Tampilan Dashboard Portofolio Perjalanan Belajar Aliakbar (ali-three-beta.vercel.app)"
+        },
+        {
+          "url": "/sem4_darkkk_blush.png",
+          "caption": "Desain Landing Page Bernuansa Gelap dan Aksen Blush Pink Elegan (darkkk-blush.vercel.app)"
+        }
+      ],
+      "courses": [
+        {
+          "name": "Riset Operasi",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Virtual Reality and Augmented Reality",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Kecerdasan Buatan",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Computer Aided Design",
+          "sks": 2,
+          "grade": "A"
+        },
+        {
+          "name": "Basis Data Lanjut",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Computer Vision",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Server Side Programming",
+          "sks": 3,
+          "grade": "A"
+        }
+      ]
+    },
+    {
+      "id": "semester-5",
+      "number": "05",
+      "colorKey": "s5",
+      "iconName": "Bot",
+      "title": "AI Era Begins",
+      "shortDesc": "Pemberdayaan automasi python tingkat lanjut, analisis dataset besar, dan model pembelajaran mesin.",
+      "fullDescription": [
+        "Semester lima membuka gerbang kecerdasan buatan. Saya fokus mempelajari analisis data menggunakan pustaka Python seperti NumPy, Pandas, Scikit-Learn, dan merancang kecerdasan buatan klasifikasi.",
+        "Selain teori akademis, saya mengimplementasikan automasi YouTube otomatis untuk mempermudah alur kerja konten kreator, mendemonstrasikan bagaimana skrip Python dapat menghemat ratusan jam kerja manual."
+      ],
+      "topics": [
+        "ai",
+        "automation",
+        "programming"
+      ],
+      "tags": [
+        "AI / Machine Learning",
+        "Python Scripting",
+        "Web Automation",
+        "Data Science"
+      ],
+      "materials": [
+        {
+          "name": "Deep Learning",
+          "description": "Arsitektur neural network mendalam: CNN, RNN, LSTM, dan implementasi model deep learning dengan TensorFlow/Keras.",
+          "iconName": "Bot"
+        },
+        {
+          "name": "Mobile Programming",
+          "description": "Pengembangan aplikasi mobile native Android menggunakan Java/Kotlin dengan komponen Jetpack dan integrasi REST API.",
+          "iconName": "Smartphone"
+        },
+        {
+          "name": "Framework Programming",
+          "description": "Pengembangan aplikasi web modern menggunakan React dan Laravel framework dengan pola desain MVC dan REST API.",
+          "iconName": "Layers"
+        },
+        {
+          "name": "Statistik dan Probabilitas",
+          "description": "Statistik deskriptif, inferensial, distribusi probabilitas, uji hipotesis, dan penerapannya dalam analisis data.",
+          "iconName": "BarChart"
+        },
+        {
+          "name": "Data Mining",
+          "description": "Penggalian pola dari big data: clustering K-Means, klasifikasi Decision Tree, dan association rule mining Apriori.",
+          "iconName": "Search"
+        },
+        {
+          "name": "Pengolahan Citra Digital (PCD)",
+          "description": "Teknik pemrosesan gambar digital: filtering spasial, transformasi frekuensi, segmentasi, dan restorasi citra digital.",
+          "iconName": "Image"
+        },
+        {
+          "name": "Pendidikan Kewarganegaraan",
+          "description": "Penguatan wawasan kebangsaan, Pancasila, demokrasi konstitusional, dan ketahanan nasional di era digital global.",
+          "iconName": "Flag"
+        }
+      ],
+      "projects": [
+        {
+          "name": "YouTube Content Automation Bot",
+          "description": "Bot otomatisasi konten pintar berbasis Python. Skrip ini mampu mengunduh video sumber secara otomatis, memotong klip, menyisipkan voiceover berbasis kecerdasan buatan (AI), merancang thumbnail otomatis, serta menjadwalkan unggahan ke kanal YouTube menggunakan YouTube Data API v3 secara mandiri.",
+          "image": "/sem5_youtube_bot.png",
+          "tags": [
+            "Python Scripting",
+            "Video Editing",
+            "YouTube API",
+            "Automasi"
+          ]
+        },
+        {
+          "name": "Aplikasi Prediksi Harga Properti dengan Machine Learning",
+          "description": "Model pembelajaran mesin analisis regresi untuk memprediksi fluktuasi harga properti hunian berdasarkan dataset riil. Dikembangkan dengan Python menggunakan library Scikit-Learn untuk pemodelan prediksi harga secara real-time.",
+          "image": "/sem5_ml_property.png",
+          "tags": [
+            "Python",
+            "Scikit-Learn",
+            "Pandas",
+            "Data Science",
+            "Regression"
+          ]
+        },
+        {
+          "name": "Website Money Management — Expense Tracker",
+          "description": "Aplikasi web pencatatan keuangan pribadi interaktif. Membantu pengguna memonitor pengeluaran harian, merencanakan anggaran bulanan, serta menganalisis pola alokasi dana menggunakan visualisasi diagram grafik yang modern dan responsif.",
+          "image": "/sem5_money_management.png",
+          "projectUrl": "https://moneymanagement-pe4skuo4m-aliakbar23s-projects.vercel.app/",
+          "tags": [
+            "React",
+            "Vite",
+            "Tailwind CSS",
+            "Vercel",
+            "Chart.js"
+          ]
+        },
+        {
+          "name": "Website Money Control v3 — Google Sheet Database",
+          "description": "Sistem aplikasi dompet digital terintegrasi dengan Google Sheets API. Menggunakan Google Spreadsheet secara langsung sebagai database (sumber kebenaran data) untuk menyinkronkan transaksi keuangan secara real-time dengan proteksi data yang andal.",
+          "image": "/sem5_money_control.png",
+          "projectUrl": "https://moneycontrol-v-3.vercel.app",
+          "tags": [
+            "React",
+            "Google Sheets API",
+            "Database Integration",
+            "Serverless",
+            "Web Wallet"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "/sem5_youtube_bot.png",
+          "caption": "Dashboard Pemantauan Bot Automasi Konten YouTube Berbasis Script Python"
+        },
+        {
+          "url": "/sem5_ml_property.png",
+          "caption": "Visualisasi Statistik Model Regresi Prediksi Harga Properti Hunian"
+        },
+        {
+          "url": "/sem5_money_management.png",
+          "caption": "Antarmuka Dashboard Web Money Management Expense Tracker"
+        },
+        {
+          "url": "/sem5_money_control.png",
+          "caption": "Integrasi Sinkronisasi Data Transaksi Dompet Digital dengan Google Sheets"
+        }
+      ],
+      "courses": [
+        {
+          "name": "Deep Learning",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Mobile Programming",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Framework Programming",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Statistik dan Probabilitas",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Data Mining",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Pengolahan Citra Digital (PCD)",
+          "sks": 3,
+          "grade": "A"
+        },
+        {
+          "name": "Pendidikan Kewarganegaraan",
+          "sks": 2,
+          "grade": "A"
+        }
+      ]
+    },
+    {
+      "id": "semester-6",
+      "number": "06",
+      "colorKey": "s6",
+      "iconName": "Rocket",
+      "title": "Vibe Coder Mode",
+      "shortDesc": "Ship product instan dalam hitungan jam dengan kecerdasan buatan, modern React stack, dan serverless deployment.",
+      "fullDescription": [
+        "Semester enam adalah era produktivitas tanpa batas yang saya sebut 'Vibe Coding'. Memanfaatkan asisten AI canggih (Claude, GPT), saya tidak lagi terhambat oleh sintaksis melainkan fokus penuh pada ideasi, logika bisnis, dan penyelesaian masalah.",
+        "Dengan menggunakan React, TypeScript, Tailwind CSS, Supabase, dan deployment instan Vercel, saya dapat merancang, menguji, dan mendeploy aplikasi fungsional siap pakai dalam hitungan jam secara mandiri."
+      ],
+      "topics": [
+        "web",
+        "ai",
+        "fullstack",
+        "automation"
+      ],
+      "tags": [
+        "Vibe Coding",
+        "Claude AI Partner",
+        "React & Supabase",
+        "Ship & Deploy Vercel"
+      ],
+      "materials": [
+        {
+          "name": "Pengembangan Karir",
+          "description": "Strategi karir profesional: personal branding, penyusunan portofolio digital, dan persiapan memasuki dunia industri.",
+          "iconName": "Briefcase"
+        },
+        {
+          "name": "Personality Development",
+          "description": "Pengembangan kepribadian unggul: soft skills, public speaking, kepemimpinan adaptif, dan etika profesional kerja.",
+          "iconName": "Star"
+        },
+        {
+          "name": "Pendidikan Pancasila",
+          "description": "Pemahaman mendalam Pancasila sebagai dasar negara, ideologi bangsa, dan pedoman bermasyarakat yang berkeadilan.",
+          "iconName": "BookMarked"
+        },
+        {
+          "name": "Bahasa Indonesia",
+          "description": "Penguasaan bahasa Indonesia ragam ilmiah: tata tulis karya ilmiah, laporan teknis, dan presentasi akademik formal.",
+          "iconName": "FileText"
+        },
+        {
+          "name": "Basic English",
+          "description": "Dasar komunikasi bahasa Inggris untuk kebutuhan profesional dan teknis di industri teknologi informasi global.",
+          "iconName": "MessageSquare"
+        },
+        {
+          "name": "Praktek Kerja Lapangan",
+          "description": "Pengalaman kerja langsung di industri: penerapan ilmu, kolaborasi tim profesional, dan pengerjaan proyek nyata.",
+          "iconName": "Building2"
+        }
+      ],
+      "projects": [
+        {
+          "name": "Learning Journey Interactive Website (MY JOURNEY v1)",
+          "description": "Website portofolio interaktif futuristik yang memvisualisasikan perjalanan akademis 6 semester kuliah Informatika secara menyeluruh. Dilengkapi portal pembelajaran kuis interaktif per mata kuliah, media center proyek multimedia, dan timeline semester yang dinamis — dibangun menggunakan React, TypeScript, Tailwind CSS v4, dan Motion.",
+          "image": "/sem6_learning_journey.png",
+          "projectUrl": "https://ali-three-beta.vercel.app/",
+          "tags": [
+            "React",
+            "TypeScript",
+            "Tailwind v4",
+            "Motion",
+            "Vibe Coding",
+            "Vercel"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "/sem6_learning_journey.png",
+          "caption": "Dashboard Portofolio Interaktif MY JOURNEY v1 — Timeline 6 Semester Futuristik"
+        }
+      ],
+      "courses": [
+        {
+          "name": "Pengembangan Karir",
+          "sks": 2,
+          "grade": "A"
+        },
+        {
+          "name": "Personality Development",
+          "sks": 2,
+          "grade": "A"
+        },
+        {
+          "name": "Pendidikan Pancasila",
+          "sks": 2,
+          "grade": "A"
+        },
+        {
+          "name": "Bahasa Indonesia",
+          "sks": 2,
+          "grade": "A"
+        },
+        {
+          "name": "Basic English",
+          "sks": 2,
+          "grade": "A"
+        },
+        {
+          "name": "Praktek Kerja Lapangan",
+          "sks": 4,
+          "grade": "A"
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "semesters": "6",
+    "matkul": "38",
+    "projects": "22",
+    "lessons": "∞"
+  },
+  "profile": {
+    "name": "Aliakbar",
+    "program": "Informatika",
+    "period": "2023–2027",
+    "github": "https://github.com/Aliakbar23",
+    "portfolio": "https://ali-three-beta.vercel.app/",
+    "email": "aliakbar14074@gmail.com",
+    "linkedInUrl": "https://www.linkedin.com/in/muhammad-ali-akbar-rouf-bachas-b261392a1/",
+    "instagramUrl": "https://www.instagram.com/_bachas",
+    "tiktokUrl": "https://www.tiktok.com/@maarb_p",
+    "tagline": "6 Semesters of Growth, Logic Building, and Rapid Product Shipping",
+    "bio": "Halo! Saya Aliakbar, mahasiswa Informatika angkatan 2023 yang berdedikasi tinggi dalam pengembangan aplikasi web modern, otomasi skrip cerdas, dan kecerdasan buatan. Perjalanan 6 semester ini membuktikan evolusi saya dari belajar dasar-dasar CLI hingga meluncurkan produk komersial full-stack secara mandiri.",
+    "skills": [
+      "React/Vite",
+      "Node.js & Express",
+      "Laravel Framework",
+      "Python Scripting",
+      "Machine Learning",
+      "Database MySQL & Postgres",
+      "C++ & Java OOP",
+      "Automasi & Web Scraping"
+    ]
+  }
+}

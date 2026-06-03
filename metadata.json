@@ -1,0 +1,6 @@
+{
+  "name": "Aliakbar — Learning Journey",
+  "description": "Portofolio perjalanan belajar Informatika Aliakbar dalam 6 semester dilengkapi dengan detail per semester, filter topik, serta animasi transisi yang smooth.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
