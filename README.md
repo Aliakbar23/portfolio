@@ -25,18 +25,6 @@ status   : Always updated ⚡
 
 ---
 
-### `🚀 Run Locally`
-
-```bash
-# Clone repo
-git clone https://github.com/Aliakbar23/my-journey-v-1
-
-# Buka di browser langsung — no build needed
-open index.html
-```
-
----
-
 ### `🔗 Links`
 
 - 🌐 Live → [my-journey-v-1.vercel.app](https://my-journey-v-1.vercel.app/)
