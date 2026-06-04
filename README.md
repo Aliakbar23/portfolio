@@ -1,20 +1,52 @@
 <div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+
+# 📖 My Journey
+
+*Dokumentasi perjalanan belajar saya — dari nol sampai bisa ship produk nyata.*
+
+[![Live](https://img.shields.io/badge/🌐_Live_Demo-my--journey--v--1.vercel.app-00D4FF?style=for-the-badge)](https://my-journey-v-1.vercel.app/)
+[![Made with](https://img.shields.io/badge/Built_with-Vibe_Coding-CC785C?style=for-the-badge&logo=anthropic&logoColor=white)](https://github.com/Aliakbar23)
+
 </div>
 
-# Run and deploy your AI Studio app
+---
 
-This contains everything you need to run your app locally.
+### `📌 Tentang Project`
 
-View your app in AI Studio: https://ai.studio/apps/df12e2a1-61fc-4efb-b34e-c83ec34249ae
+> Web ini adalah catatan perjalanan belajar saya sebagai *Vibe Coder* — mulai dari hal kecil, eksperimen, sampai produk yang bisa dipakai orang.
 
-## Run Locally
+```yaml
+type     : Learning Journey Log
+builder  : Aliakbar (Vibe Coder)
+stack    : HTML · CSS · JavaScript
+deploy   : Vercel
+status   : Always updated ⚡
+```
 
-**Prerequisites:**  Node.js
+---
 
+### `🚀 Run Locally`
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```bash
+# Clone repo
+git clone https://github.com/Aliakbar23/my-journey-v-1
+
+# Buka di browser langsung — no build needed
+open index.html
+```
+
+---
+
+### `🔗 Links`
+
+- 🌐 Live → [my-journey-v-1.vercel.app](https://my-journey-v-1.vercel.app/)
+- 👤 Profile → [github.com/Aliakbar23](https://github.com/Aliakbar23)
+- 💼 Portfolio → [ali-three-beta.vercel.app](https://ali-three-beta.vercel.app/)
+
+---
+
+<div align="center">
+
+*"Perjalanan seribu mil dimulai dari satu langkah — dan satu commit."*
+
+</div>
