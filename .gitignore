@@ -7,5 +7,3 @@ coverage/
 .env*
 !.env.example
 
-# Large video files (>25MB, exceed GitHub limit - host externally)
-public/semi_video.mp4
