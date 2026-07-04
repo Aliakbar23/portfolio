@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-journey-cache-v1";
+const CACHE_NAME = "my-journey-cache-v2";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
@@ -43,8 +43,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Skip video and audio files from being cached by Service Worker to avoid range request errors
-  if (event.request.url.match(/\.(mp4|webm|ogg|mp3|wav)$/i)) {
+  // Skip video, audio, and apk files from being cached by Service Worker to avoid range/size errors
+  if (event.request.url.match(/\.(mp4|webm|ogg|mp3|wav|apk)$/i)) {
     return;
   }
 

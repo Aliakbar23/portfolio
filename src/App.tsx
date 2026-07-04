@@ -267,6 +267,13 @@ export default function App() {
             >
               GitHub <ExternalLink className="h-3 w-3" />
             </a>
+            <a
+              href="/download/Al-Quran-unsigned.apk"
+              download="Al-Quran.apk"
+              className="flex cursor-pointer items-center gap-1 py-1.5 text-[#00E5FF] transition-colors hover:text-white font-semibold"
+            >
+              Unduh APK <LucideIcons.Download className="h-3.5 w-3.5" />
+            </a>
             {profile.email && (
               <a
                 href={`mailto:${profile.email}`}
@@ -322,6 +329,13 @@ export default function App() {
                 className="flex cursor-pointer items-center gap-2 py-2 font-bold hover:text-white"
               >
                 GitHub Repository <ExternalLink className="h-4 w-4" />
+              </a>
+              <a
+                href="/download/Al-Quran-unsigned.apk"
+                download="Al-Quran.apk"
+                className="flex cursor-pointer items-center gap-2 py-2 font-bold text-[#00E5FF] hover:text-white"
+              >
+                Unduh APK (Android) <LucideIcons.Download className="h-4 w-4" />
               </a>
               {profile.email && (
                 <a
