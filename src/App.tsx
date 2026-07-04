@@ -59,7 +59,7 @@ function getSkillIcon(skill: string) {
 }
 
 export default function App() {
-  const { profile, semesters, stats } = portfolioData;
+  const { profile, semesters, stats, apps = [] } = portfolioData;
 
   // Selected active semester for detail view
   const [activeSemester, setActiveSemester] = useState<Semester | null>(null);
@@ -78,6 +78,12 @@ export default function App() {
 
   // Scroll to Top visibility
   const [showScrollTop, setShowScrollTop] = useState(false);
+
+  // Download menu dropdown open state (for desktop)
+  const [downloadDropdownOpen, setDownloadDropdownOpen] = useState(false);
+
+  // Mobile download submenu open state
+  const [mobileDownloadOpen, setMobileDownloadOpen] = useState(false);
 
   // Filter topics mapping
   const filtersList = [
@@ -267,13 +273,77 @@ export default function App() {
             >
               GitHub <ExternalLink className="h-3 w-3" />
             </a>
-            <a
-              href="/download/Al-Quran-unsigned.apk"
-              download="Al-Quran.apk"
-              className="flex cursor-pointer items-center gap-1 py-1.5 text-[#00E5FF] transition-colors hover:text-white font-semibold"
+            <div
+              className="relative"
+              onMouseEnter={() => setDownloadDropdownOpen(true)}
+              onMouseLeave={() => setDownloadDropdownOpen(false)}
             >
-              Unduh APK <LucideIcons.Download className="h-3.5 w-3.5" />
-            </a>
+              <button
+                className="flex cursor-pointer items-center gap-1 py-1.5 text-[#00E5FF] transition-colors hover:text-white font-semibold uppercase"
+              >
+                Unduh APK <LucideIcons.ChevronDown className="h-3.5 w-3.5 transition-transform duration-200" style={{ transform: downloadDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+              </button>
+
+              <AnimatePresence>
+                {downloadDropdownOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 mt-2 w-80 rounded-xl border border-white/10 bg-[#080810]/95 p-3.5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur-md z-50 flex flex-col gap-2"
+                  >
+                    <div className="border-b border-white/5 pb-2 mb-1">
+                      <span className="font-sans text-[10px] font-bold tracking-wider text-[#8080AA] uppercase">
+                        Daftar Aplikasi Android
+                      </span>
+                    </div>
+                    {apps.map((app) => (
+                      app.status === "active" ? (
+                        <a
+                          key={app.id}
+                          href={app.fileUrl}
+                          download={app.fileName}
+                          className="flex flex-col gap-1 rounded-lg border border-white/5 bg-white/5 p-2.5 transition-all hover:border-[#00E5FF]/30 hover:bg-[#00E5FF]/5 text-left"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-sans text-xs font-bold text-white hover:text-[#00E5FF] transition-colors">
+                              {app.name}
+                            </span>
+                            <span className="rounded bg-[#00FFA3]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#00FFA3]">
+                              {app.version}
+                            </span>
+                          </div>
+                          <span className="font-sans text-[10px] leading-relaxed text-[#8080AA]">
+                            {app.description}
+                          </span>
+                          <span className="flex items-center gap-1 font-mono text-[9px] text-[#00E5FF] mt-1">
+                            <LucideIcons.Download className="h-3 w-3" /> Unduh Berkas APK
+                          </span>
+                        </a>
+                      ) : (
+                        <div
+                          key={app.id}
+                          className="flex flex-col gap-1 rounded-lg border border-white/5 bg-white/0 p-2.5 opacity-60 cursor-not-allowed"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-sans text-xs font-bold text-[#8080AA]">
+                              {app.name}
+                            </span>
+                            <span className="rounded bg-white/5 px-1.5 py-0.5 text-[9px] font-bold text-[#8080AA]">
+                              Segera Hadir
+                            </span>
+                          </div>
+                          <span className="font-sans text-[10px] leading-relaxed text-[#40405A]">
+                            {app.description}
+                          </span>
+                        </div>
+                      )
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
             {profile.email && (
               <a
                 href={`mailto:${profile.email}`}
@@ -330,13 +400,69 @@ export default function App() {
               >
                 GitHub Repository <ExternalLink className="h-4 w-4" />
               </a>
-              <a
-                href="/download/Al-Quran-unsigned.apk"
-                download="Al-Quran.apk"
-                className="flex cursor-pointer items-center gap-2 py-2 font-bold text-[#00E5FF] hover:text-white"
-              >
-                Unduh APK (Android) <LucideIcons.Download className="h-4 w-4" />
-              </a>
+              <div className="flex flex-col gap-1">
+                <button
+                  onClick={() => setMobileDownloadOpen(!mobileDownloadOpen)}
+                  className="flex w-full cursor-pointer items-center justify-between py-2 font-bold text-[#00E5FF] hover:text-white"
+                >
+                  <span>Unduh APK (Android)</span>
+                  <LucideIcons.ChevronDown className="h-4 w-4 transition-transform duration-200" style={{ transform: mobileDownloadOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+                </button>
+                
+                <AnimatePresence>
+                  {mobileDownloadOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="flex flex-col gap-2 pl-4 border-l border-white/5 mt-1 overflow-hidden"
+                    >
+                      {apps.map((app) => (
+                        app.status === "active" ? (
+                          <a
+                            key={app.id}
+                            href={app.fileUrl}
+                            download={app.fileName}
+                            className="flex flex-col gap-1 rounded border border-white/5 bg-white/5 p-2 text-left"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-sans text-xs font-bold text-white">
+                                {app.name}
+                              </span>
+                              <span className="rounded bg-[#00FFA3]/10 px-1 py-0.5 text-[8px] font-bold text-[#00FFA3]">
+                                {app.version}
+                              </span>
+                            </div>
+                            <span className="font-sans text-[9px] text-[#8080AA]">
+                              {app.description}
+                            </span>
+                            <span className="flex items-center gap-1 font-mono text-[9px] text-[#00E5FF] mt-1">
+                              <LucideIcons.Download className="h-3 w-3" /> Klik untuk mengunduh
+                            </span>
+                          </a>
+                        ) : (
+                          <div
+                            key={app.id}
+                            className="flex flex-col gap-1 rounded border border-white/5 p-2 opacity-50 text-left"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-sans text-xs font-bold text-[#8080AA]">
+                                {app.name}
+                              </span>
+                              <span className="rounded bg-white/5 px-1 py-0.5 text-[8px] font-bold text-[#8080AA]">
+                                Segera Hadir
+                              </span>
+                            </div>
+                            <span className="font-sans text-[9px] text-[#40405A]">
+                              {app.description}
+                            </span>
+                          </div>
+                        )
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
               {profile.email && (
                 <a
                   href={`mailto:${profile.email}`}

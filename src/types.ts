@@ -85,8 +85,19 @@ export interface Stats {
   lessons: string;
 }
 
+export interface AppAndroid {
+  id: string;
+  name: string;
+  fileName: string;
+  fileUrl: string;
+  description: string;
+  version: string;
+  status: "active" | "coming_soon";
+}
+
 export interface PortfolioData {
   profile: Profile;
   semesters: Semester[];
   stats: Stats;
+  apps?: AppAndroid[];
 }

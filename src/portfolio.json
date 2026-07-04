@@ -936,5 +936,25 @@
       "C++ & Java OOP",
       "Automasi & Web Scraping"
     ]
-  }
+  },
+  "apps": [
+    {
+      "id": "al-quran",
+      "name": "Al-Quran Digital",
+      "fileName": "Al-Quran.apk",
+      "fileUrl": "/download/Al-Quran-unsigned.apk",
+      "description": "Aplikasi Al-Quran Digital lengkap dengan terjemahan dan audio offline.",
+      "version": "v1.0.0",
+      "status": "active"
+    },
+    {
+      "id": "coming-soon-app",
+      "name": "Next App (Segera Hadir)",
+      "fileName": "",
+      "fileUrl": "#",
+      "description": "Projek aplikasi Android berikutnya yang sedang dikembangkan.",
+      "version": "v0.1.0",
+      "status": "coming_soon"
+    }
+  ]
 }
