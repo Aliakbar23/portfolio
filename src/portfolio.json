@@ -942,7 +942,7 @@
       "id": "al-quran",
       "name": "Al-Quran Digital",
       "fileName": "Al-Quran.apk",
-      "fileUrl": "/download/Al-Quran.apk",
+      "fileUrl": "/download/app-release-signed.apk",
       "description": "Aplikasi Al-Quran Digital lengkap dengan terjemahan dan audio offline.",
       "version": "v1.0.0",
       "status": "active"
