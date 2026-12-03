@@ -1,12 +1,12 @@
 # PROJECT_CONTEXT.md — MY_JOURNEY.V.1
 
-> **Tujuan file ini**: Memberikan ringkasan arsitektur & konteks lengkap agar AI/developer bisa langsung produktif tanpa membaca ulang semua file. Terakhir diperbarui: 2026-06-03.
+> **Tujuan file ini**: Memberikan ringkasan arsitektur & konteks lengkap agar AI/developer bisa langsung produktif tanpa membaca ulang semua file. Terakhir diperbarui: 2026-12-01.
 
 ---
 
 ## 1. Ringkasan Proyek
 
-Website **portfolio interaktif** perjalanan belajar **Aliakbar** selama 6 semester kuliah Informatika (2023–2027). Tampilan dark futuristic/cyberpunk dengan animasi motion, kuis interaktif, dan media center (video, poster depan/belakang, workspace view).
+Website **portfolio interaktif** perjalanan belajar **Aliakbar** selama 6 semester kuliah Informatika (2023–2027). Tampilan **dark playground**: dasar gelap, aksen candy, border tebal, stiker, dan offset shadow. Lima halaman dengan hash routing: **Home**, **Kuliah**, **Source Code**, **Skill**, **APK**.
 
 - **URL Live**: https://ali-three-beta.vercel.app/
 - **Bahasa UI**: Campuran Indonesia & Inggris (judul Inggris, deskripsi Indonesia)
@@ -23,7 +23,7 @@ Website **portfolio interaktif** perjalanan belajar **Aliakbar** selama 6 semest
 | Styling | Tailwind CSS v4 (via `@tailwindcss/vite` plugin) | 4.1.14 |
 | Animation | Motion (Framer Motion) — import dari `motion/react` | 12.23.24 |
 | Icons | lucide-react | 0.546.0 |
-| Fonts | Google Fonts: **Syne** (sans), **Syne Mono** (mono), **DM Sans** (body) |
+| Fonts | Bricolage Grotesque (sans + display), JetBrains Mono (mono) |
 | Deployment | Vercel |
 
 ### Dev Commands
@@ -45,7 +45,7 @@ Plugin: `prettier-plugin-tailwindcss` (stylesheet: `./src/index.css`)
 
 ```
 MY_JOURNEY.V.1/
-├── index.html              # Entry HTML (lang="id"), loads Google Fonts, bg #080810
+├── index.html              # Entry HTML (lang="id"), Bricolage Grotesque + JetBrains Mono, bg #080A12
 ├── vite.config.ts           # React + TailwindCSS v4 plugin, alias @/ → root
 ├── tsconfig.json            # ES2022, bundler moduleResolution, jsx: react-jsx
 ├── package.json
@@ -55,6 +55,9 @@ MY_JOURNEY.V.1/
 ├── PROJECT_CONTEXT.md       # ← File ini
 │
 ├── public/                  # Static assets (images, video)
+│   ├── profil.webp          # Foto profil Home (dari asset saya/foto formal/foto.png)
+│   ├── projects/            # Thumbnail proyek (WebP, 1200px)
+│   ├── download/BacaKu.apk  # APK BacaKu (fallback lokal)
 │   ├── logo.png             # Logo brand MAARB
 │   ├── sem1.png … sem6.png  # Screenshot utama tiap semester
 │   ├── sem1_ai_poster_front.jpg    # Adobe Illustrator poster (depan)
@@ -66,15 +69,26 @@ MY_JOURNEY.V.1/
 │
 └── src/
     ├── main.tsx             # React entry: StrictMode → <App />
-    ├── App.tsx              # ~810 lines — Single-page app utama (semua section)
+    ├── App.tsx              # Route shell: page fade, title, Navbar + Footer
+    ├── router.ts            # Hash routing: useRoute() + navigate()
+    ├── content.ts           # Data proyek, skill library, rilis app, kampus
     ├── types.ts             # Semua TypeScript interfaces
     ├── portfolio.json       # Data konten utama (semesters, profile, stats)
     ├── courseSyllabus.ts    # ~2298 lines — Detail silabus, topik, dan kuis per mata kuliah
-    ├── index.css            # Global CSS: variabel, animasi kustom, scrollbar
+    ├── index.css            # Global CSS: token playground, animasi kustom, scrollbar
+    ├── pages/               # HomePage, KuliahPage, SourceCodePage, SkillsPage, ApkPage
     └── components/
-        ├── SemesterCard.tsx # ~149 lines — Card di timeline + getSemesterColors()
-        └── SemesterDetail.tsx # ~1186 lines — Modal detail semester (3 tab)
+        ├── Navbar.tsx       # Nav utama + drawer mobile + CTA Follow TikTok
+        ├── Footer.tsx       # CTA global, GitHub, sosial, link halaman
+        ├── PageIntro.tsx    # Header halaman beranimasi (sticker + judul + deskripsi)
+        ├── DownloadGate.tsx # Dialog follow TikTok sebelum ZIP/APK/EXE diunduh
+        ├── TikTokIcon.tsx   # Ikon TikTok dipakai Navbar + DownloadGate
+        ├── AboutBento.tsx   # Bento profil di Home
+        ├── IdeWorkspace.tsx # Workspace proyek/matkul di halaman Kuliah
+        └── SemesterDetail.tsx # Modal detail semester (3 tab)
 ```
+
+Dokumen pendamping: `DOWNLOAD_GUIDE.md` — alur gerbang follow TikTok dan batasannya.
 
 ---
 
@@ -151,6 +165,37 @@ interface Profile {
 interface Stats { semesters, matkul, projects, lessons: string; }
 
 interface PortfolioData { profile: Profile; semesters: Semester[]; stats: Stats; }
+
+// Halaman Source Code
+type SourceCategory = "web" | "android" | "windows" | "ekstensi";
+interface SourceProject {
+  id: string; name: string; description: string;
+  category: SourceCategory; language: string; tags: string[];
+  image?: string; repo?: string; liveUrl?: string; note?: string;
+}
+
+// Halaman APK
+type AppPlatform = "android" | "windows";
+interface AppRelease {
+  id: string; name: string; platform: AppPlatform;
+  fileName: string; fileUrl: string; description: string;
+  version: string; fileSize: string;
+  status: "active" | "coming_soon";
+  sourceUrl?: string; liveUrl?: string; notesUrl?: string;
+}
+
+// Halaman Skill
+type SkillCategoryId = "agent" | "web" | "video" | "riset" | "hemat";
+interface SkillEntry {
+  repo: string; description: string; category: SkillCategoryId;
+  install: string;
+  labels?: Array<"resmi" | "teruji" | "populer" | "komunitas">;
+  note?: string;
+}
+interface SkillPack {
+  id: string; title: string; description: string;
+  accent: string; repos: string[];
+}
 ```
 
 ---
@@ -158,61 +203,35 @@ interface PortfolioData { profile: Profile; semesters: Semester[]; stats: Stats;
 ## 5. Arsitektur Komponen
 
 ```
-App.tsx (root)
-├── Navbar (fixed, transparent blur)
-│   ├── Logo + brand name
-│   ├── Desktop nav links (Timeline, About Me, GitHub, Kontak)
-│   └── Mobile hamburger menu (AnimatePresence)
+App.tsx (route shell)
+├── Navbar (sticky, playground)
+│   ├── Logo + brand (→ #/) 
+│   ├── Desktop nav (Kuliah, Source Code, Skill, APK) + CTA Follow TikTok
+│   └── Mobile drawer (#mobile-nav-drawer, AnimatePresence)
 │
-├── Hero Section (min-h-90dvh)
-│   ├── Gradient glow backgrounds + grid overlay
-│   ├── Hero heading: "BUILT FROM NOTHING / This Is My Journey"
-│   ├── CTA buttons → scrollToId()
-│   └── Stats bar (Semester, Matkul, Projects, Lessons)
+├── Page (fade transition, document.title per route)
+│   ├── #/            → HomePage      (hero profil + 4 pintu + AboutBento)
+│   ├── #/kuliah      → KuliahPage    (PageIntro + semester cards + IdeWorkspace)
+│   ├── #/source-code → SourceCodePage(12 proyek + filter kategori + thumbnail)
+│   ├── #/skill       → SkillsPage    (22 skill + paket + filter + copy install)
+│   └── #/apk         → ApkPage       (BacaKu/AgriLog/Pintas + catatan keamanan)
 │
-├── About Me Section (collapsible, AnimatePresence)
-│   ├── Bio text + contact links
-│   └── Skills grid with dynamic icons (getSkillIcon())
+├── Footer (CTA global, GitHub, sosial, link halaman)
 │
-├── Marquee Scroller (infinite horizontal scroll of semester names)
-│
-├── Timeline Section
-│   ├── Search input (fuzzy search across all semester data)
-│   ├── Filter buttons (Semua, Web Dev, AI & Python, Database, Algoritma & OOP)
-│   ├── Spine line (vertical timeline connector, desktop only)
-│   └── SemesterCard[] (filtered + searched)
-│       └── onClick → setActiveSemester()
-│
-├── Footer
-│   ├── Social media icons (LinkedIn, Instagram, TikTok)
-│   └── CTA buttons (GitHub, Back to top)
-│
-├── SemesterDetail (modal overlay, AnimatePresence)
-│   ├── 3 Tabs: "Jurnal & Materi" | "Mata Kuliah" | "Proyek & Galeri"
-│   ├── Tab 1 - Journal: fullDescription + Materials grid + Images gallery
-│   ├── Tab 2 - Courses: Interactive Learning Portal
-│   │   ├── Course list with grades + IPS/GPA calculator
-│   │   ├── Per-course detail panel (loads from courseSyllabus.ts)
-│   │   ├── Study Topics accordion
-│   │   └── QuickQuiz interactive (shake wrong, pulse correct)
-│   ├── Tab 3 - Projects: Media Center
-│   │   ├── Project list (left column)
-│   │   └── Interactive Media Center (right column)
-│   │       ├── VIDEO_FEED mode: <video> with poster
-│   │       ├── DUAL_SIDE mode: Front/Back toggle (Adobe Illustrator)
-│   │       ├── SPLIT_VIEW mode: Final/Workspace toggle (PPT)
-│   │       └── STATIC_IMG mode: Single image viewer
-│   ├── Prev/Next semester navigation
-│   └── Lightbox overlay (zoomedImage)
-│
-└── Scroll-to-top FAB button
+└── SemesterDetail (modal overlay dari KuliahPage)
+    ├── 3 Tabs: "Jurnal & Materi" | "Mata Kuliah" | "Proyek & Galeri"
+    ├── Tab 2 - Courses: daftar nilai, IPS/GPA, detail silabus, QuickQuiz
+    ├── Tab 3 - Projects: Media Center (VIDEO_FEED / DUAL_SIDE / SPLIT_VIEW / STATIC_IMG)
+    └── Prev/Next semester + Lightbox
 ```
 
 ---
 
 ## 6. Warna & Design System
 
-### Semester Color Palette (getSemesterColors in SemesterCard.tsx)
+### Semester Color Palette
+
+Tabel hex lama tetap dipakai lewat inline style/`S` color keys; card semester kini memakai `play-card` + aksen sticker.
 
 | colorKey | color (primary) | colorGlow (light) | RGB |
 |----------|----------------|-------------------|-----|
@@ -226,49 +245,57 @@ App.tsx (root)
 ### CSS Variables (index.css :root)
 
 ```
---bg: #080810        (latar utama)
---bg2: #0d0d1a       (footer, marquee)
---surf: #12121f      (card surfaces)
---surf2: #1a1a2e     (hover surfaces)
---b: rgba(255,255,255,0.06)   (border default)
---b2: rgba(255,255,255,0.11)  (border hover)
---t: #f0f0ff         (text primary)
---t2: #8080aa        (text secondary — BANYAK dipakai)
---t3: #40405a        (text tertiary/muted)
---s1…--s6, --s1g…--s6g: Semester colors (same as table above)
+--color-bg-base: #080a12      (latar utama)
+--color-bg-panel: #10131f     (card surfaces)
+--color-bg-elevated: #161b2a  (hover surfaces)
+--color-ink: #f4f1ea          (text primary)
+--color-muted / --color-line  (text secondary, border 2px)
+--color-candy-lime/pink/cyan/orange/purple  (aksen playground)
+--shadow-pop / --shadow-pop-sm              (offset shadow keras)
 ```
 
 ### Typography
 
 | Var | Font | Usage |
 |-----|------|-------|
-| `--font-sans` | Syne | Headings, bold text, nav, brand |
-| `--font-mono` | Syne Mono | Labels, tags, uppercase captions, code-like text |
-| `--font-body` | DM Sans | Body text, descriptions |
+| `--font-sans` | Bricolage Grotesque | Body, nav, UI |
+| `--font-display` | Bricolage Grotesque | Headings (extrabold, tracking ketat) |
+| `--font-mono` | JetBrains Mono | Labels, tags, angka, kode |
 
 ### Custom Animations (index.css)
-- `marquee`: Infinite horizontal scroll (14s)
+- `marquee`: Infinite horizontal scroll
 - `shake`: Wrong quiz answer (0.2s × 2)
-- `pulse-glow`: Correct quiz answer (emerald glow, 1.5s infinite)
-- `float-slow-1/2`: Ambient glow blobs (14s/18s)
-- `shimmer-sweep`: One-time metal/glass shine on entry (1.4s)
-- `icon-pulse-glowing`: Pulsing icon glow (2s)
-- `spin-slow`: Slow icon rotation (12s)
+- `pulse-glow`: Correct quiz answer
+- `float-slow-1/2`: Ambient glow blobs
+- `shimmer-sweep`: One-time shine on entry
+- `icon-pulse-glowing`, `spin-slow`
+- Marquee/fade dimatikan oleh `MotionConfig reducedMotion="user"` dan media query `prefers-reduced-motion`
 
 ---
 
 ## 7. Data Flow
 
 ```
-portfolio.json ──→ App.tsx (destructure: profile, semesters, stats)
-                      │
-                      ├─→ SemesterCard (receives: semester, onClick, index)
-                      │
-                      └─→ SemesterDetail (receives: semester, semesters, onNavigate, onClose)
-                              │
-                              └─→ courseSyllabus.ts (lookup by course.name)
-                                   Returns: { description, topics[], quizzes[] }
+portfolio.json ──→ App.tsx (profile, semesters) ──→ pages (props)
+content.ts ──────→ HomePage (appReleases, campus, sourceProjects, skillEntries),
+                   SourceCodePage (sourceProjects), SkillsPage (skillEntries,
+                   skillPacks, skillCategories), ApkPage (appReleases)
+DownloadGate ────→ SourceCodePage (ZIP), ApkPage (APK/EXE)
+
+KuliahPage ──→ SemesterDetail (semester, semesters, onNavigate, onClose)
+                   │
+                   └─→ courseSyllabus.ts (lookup by course.name)
+                        Returns: { description, topics[], quizzes[] }
+
+router.ts (hashchange) ──→ useRoute() ──→ App.tsx memilih halaman + PAGE_TITLES
 ```
+
+### Download gate (follow TikTok)
+- Tombol ZIP/APK/EXE membuka `DownloadGate`, bukan langsung mengunduh.
+- Langkah 1: buka `profile.tiktokUrl` di tab baru. Langkah 2 baru aktif.
+- Tombol Source/Live/Release notes tidak pernah melewati gate.
+- Situs statis tidak bisa membaca status follow; gate ini click-through, bukan verifikasi server-side.
+- URL TikTok diatur di `src/portfolio.json`; detail alur di `DOWNLOAD_GUIDE.md`.
 
 ### courseSyllabus.ts Structure
 - Exported as `Record<string, CourseDetails>` where key = exact course name (e.g. `"Pendidikan Agama Islam"`)
@@ -281,10 +308,9 @@ portfolio.json ──→ App.tsx (destructure: profile, semesters, stats)
 ## 8. Konvensi Kode & Pola Penting
 
 ### Styling
-- **100% Tailwind CSS v4 utility classes** — TIDAK ada CSS modules, styled-components, atau inline style objects kecuali untuk dynamic colors
-- Dynamic `style={{ color }}` digunakan untuk semester-specific colors yang tidak bisa di-hardcode di Tailwind
-- Warna hex sering ditulis langsung di className: `text-[#8080AA]`, `bg-[#12121F]`
-- Opacity sering pakai format: `bg-white/5`, `border-white/10`
+- **Tailwind CSS v4 utility classes** + helper classes `play-card`, `sticker`, `btn-pop`, `btn-ghost` di `index.css`
+- Dynamic `style={{ color/backgroundColor }}` hanya untuk warna semester/aplikasi dari data
+- Framework: border 2px (`border-line`), offset shadow keras, sudut besar; hindari gradient halus
 
 ### Animation
 - Import dari `motion/react` (BUKAN `framer-motion`)
@@ -297,7 +323,8 @@ portfolio.json ──→ App.tsx (destructure: profile, semesters, stats)
 
 ### State Management
 - **Murni React useState** — tidak ada state management library
-- State di App.tsx: `activeSemester`, `selectedFilter`, `searchQuery`, `mobileMenuOpen`, `showAboutSection`, `showScrollTop`
+- Routing: `useRoute()` + `navigate()` di `router.ts` (hashchange, tanpa dependency)
+- State di App.tsx: tidak ada selain route; tiap page menyimpan state lokal (`activeSemester`, filter, tab, drawer)
 - State di SemesterDetail: `activeTab`, `zoomedImage`, `selectedCourse`, quiz states, `selectedProject`, `posterTab`, `posterSide`
 
 ### Project Media Center Modes
@@ -405,20 +432,28 @@ Priority check order: `videoUrl` → `backImage` → `workspaceImage` → `downl
 
 1. **Tailwind v4**: Menggunakan `@tailwindcss/vite` plugin (bukan PostCSS). Import: `@import "tailwindcss"` di index.css.
 2. **Motion import**: `from "motion/react"` — BUKAN `"framer-motion"`.
-3. **No routing**: Single-page app tanpa React Router. Navigasi via scroll (`scrollToId()`) dan state toggle.
+3. **Hash routing**: 5 halaman via `router.ts` (`#/`, `#/kuliah`, `#/source-code`, `#/skill`, `#/apk`). Sengaja hash karena `vite.config.ts` memakai `base: './'`; URL bersih butuh rewrite server.
 4. **courseSyllabus.ts sangat besar** (~134KB, 2298 lines). Lookup by exact course name string.
 5. **All grades are "A"** — GPA/IPS selalu 4.00 untuk semua semester saat ini.
 6. **Typo "semi_video.mp4"**: Filename seharusnya "sem1_video.mp4" tapi sudah di-commit sebagai "semi_video.mp4".
 7. **SemesterDetail.tsx sangat besar** (~1186 lines) — berisi 3 tab lengkap dengan semua logic.
 8. **Image zoom**: Lightbox overlay di SemesterDetail menggunakan `zoomedImage` state (SemImage | null).
-9. **Filter matching**: matchesFilter() di App.tsx cocokkan filter label ke semester.tags via lowercased .includes().
+9. **Filter matching**: `matchesFilter()` di `IdeWorkspace.tsx` cocokkan filter label ke `tags`/kategori via lowercased `.includes()`; state filter/search ada di `KuliahPage`.
 10. **Semester navigation**: Prev/Next di SemesterDetail reset activeTab ke "journal".
+11. **Download gate**: ZIP/APK/EXE membuka dialog follow TikTok dulu; Source/Live/Release notes tetap langsung. Status follow tidak bisa dibaca situs statis, jadi gate bersifat click-through.
+12. **Aset baru**: `public/profil.webp` (dari `asset saya/foto formal/foto.png`) dan `public/projects/*.webp` (resize 1200px). Folder `asset saya/` tetap disimpan sebagai sumber.
 
 ---
 
 ## 17. Rencana Pengembangan (Konteks Ongoing)
 
 User menambahkan proyek & tugas per semester secara bertahap:
+- ✅ Redesign 2026-12: 5 halaman (Home/Kuliah/Source Code/Skill/APK), navbar baru, footer global, dark playground.
+- ✅ Desember 2026 fase 2: Home profil-first (foto asli, tanpa blok statistik), Navbar CTA Follow TikTok, 12 proyek + thumbnail, Skill library 22 entri, APK BacaKu/AgriLog/Pintas, header beranimasi.
+- ✅ Desember 2026 fase 3: semua unduhan ZIP/APK/EXE lewat dialog follow TikTok (`DownloadGate`); ouo.io dihapus.
+- Data halaman baru (`sourceProjects`, `skillEntries`, `skillPacks`, `appReleases`, `campus`) ada di `src/content.ts`; alur unduhan di `src/components/DownloadGate.tsx`.
+- Source Code: 12 repo (Mylope live-only karena repo belum publik; UMKMku tanpa tombol live karena deploy 404).
+- APK: BacaKu `v1.0.0` (fallback `/download/BacaKu.apk`), AgriLog `v1.0.0`, Pintas `v0.2.2`.
 - ✅ Semester 1: 6 proyek selesai (Illustrator poster, PPT poster, PPT video, Makalah PAI, Tugas Matematika, Simulasi Arkom EWB video)
 - ✅ Semester 2: 3 proyek selesai + thumbnail AI per proyek (`/sem2_java_oop.png`, `/sem2_numerik.png`, `/sem2_imk.png`)
 - ✅ Semester 3: 4 proyek selesai + thumbnail AI per proyek (`/sem3_csp.png`, `/sem3_bootstrap.png`, `/sem3_gui_java.png`, `/sem3_database.png`)

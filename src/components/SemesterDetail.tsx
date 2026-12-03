@@ -1,267 +1,420 @@
-import { useState, useMemo } from "react";
-import { Semester, SemImage, Course, Project } from "../types";
-import { motion, AnimatePresence } from "motion/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
-  X,
-  BookOpen,
-  Award,
-  Calendar,
-  Image as ImageIcon,
-  ArrowLeft,
-  ZoomIn,
-  ShieldCheck,
-  GraduationCap,
-  Layers,
-  ArrowRight,
-  Sparkles,
-  BookOpenCheck,
-  HelpCircle,
-  CheckCircle2,
   AlertCircle,
-  HelpCircle as QuestionIcon,
-  BookOpen as BookIcon,
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  BookOpen,
+  Calculator,
+  Check,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Copy,
+  Cpu,
+  Download,
+  ExternalLink,
+  Eye,
+  FileDown,
+  FileImage,
+  FileText,
+  FileVideo,
+  Globe,
+  GraduationCap,
+  HelpCircle,
+  Info,
+  Layers,
+  Layout,
+  MonitorPlay,
+  PenTool,
+  RotateCcw,
+  ShieldCheck,
+  Sliders,
   Terminal,
+  Trophy,
+  Video,
+  X,
+  ZoomIn,
 } from "lucide-react";
 import * as LucideIcons from "lucide-react";
-import { getSemesterColors } from "./SemesterCard";
+import { Course, Project, SemImage, Semester } from "../types";
 import { courseSyllabus } from "../courseSyllabus";
+import { assetUrl } from "../utils/assets";
+
+export type DetailTab = "journal" | "courses" | "projects";
 
 interface SemesterDetailProps {
   semester: Semester;
   semesters: Semester[];
+  initialTab?: DetailTab;
+  initialCourseName?: string | null;
+  initialProjectName?: string | null;
   onNavigate: (sem: Semester) => void;
   onClose: () => void;
+}
+
+const GRADE_POINTS: Record<string, number> = {
+  A: 4.0,
+  B: 3.0,
+  C: 2.0,
+  D: 1.0,
+};
+
+const MILESTONES: Record<string, { code: string; text: string }> = {
+  "01": {
+    code: "LOGIC_START",
+    text: "Membangun pondasi logika informatika dari CLI hingga dasar pemrograman bahasa C.",
+  },
+  "02": {
+    code: "OOP_BOOST",
+    text: "Menguasai struktur data lanjutan dan arsitektur modular berorientasi objek (OOP) Java.",
+  },
+  "03": {
+    code: "DB_MASTERY",
+    text: "Merancang database relasional formal (ERD, 1NF–3NF) dan aplikasi web interaktif.",
+  },
+  "04": {
+    code: "SYS_ARCH",
+    text: "Menerapkan framework web modern, REST API, CAD 3D, dan kolaborasi Git.",
+  },
+  "05": {
+    code: "AI_EXPLORE",
+    text: "Membangun model Machine Learning, pengolahan citra, dan skrip automasi Python.",
+  },
+  "06": {
+    code: "REAL_SHIP",
+    text: "Merilis produk web full-stack modern secara mandiri dengan React, TypeScript, dan Vercel.",
+  },
+};
+
+function getDynamicIcon(iconName: string, fallback = LucideIcons.BookOpen) {
+  const iconsMap = LucideIcons as unknown as Record<
+    string,
+    React.ComponentType<{ className?: string }>
+  >;
+  return iconsMap[iconName] || fallback;
 }
 
 export default function SemesterDetail({
   semester,
   semesters,
+  initialTab = "journal",
+  initialCourseName = null,
+  initialProjectName = null,
   onNavigate,
   onClose,
 }: SemesterDetailProps) {
-  const [activeTab, setActiveTab] = useState<"journal" | "courses" | "projects">("journal");
+  const [activeTab, setActiveTab] = useState<DetailTab>(initialTab);
   const [zoomedImage, setZoomedImage] = useState<SemImage | null>(null);
 
-  // States for interactive learning portal
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  // Course learning portal state
+  const courses = semester.courses || [];
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(() => {
+    if (!initialCourseName) return null;
+    return courses.find((c) => c.name === initialCourseName) || null;
+  });
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
-  const [quizSubmitted, setQuizSubmitted] = useState<boolean>(false);
-  const [shakingOptionIndex, setShakingOptionIndex] = useState<number | null>(null);
-  const [expandedTopicIdx, setExpandedTopicIdx] = useState<number | null>(null);
-  const [currentQuizIdx, setCurrentQuizIdx] = useState<number>(0);
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [shakingOptionIdx, setShakingOptionIdx] = useState<number | null>(null);
+  const [expandedTopicIdx, setExpandedTopicIdx] = useState<number | null>(0);
+  const [currentQuizIdx, setCurrentQuizIdx] = useState(0);
 
-  // States for Projects Media Center
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  // IPS simulator state
+  const [showIpsSimulator, setShowIpsSimulator] = useState(false);
+  const [simulatedGrades, setSimulatedGrades] = useState<Record<string, string>>({});
+
+  // Media center state
+  const currentProjects = semester.projects || [];
+  const [selectedProject, setSelectedProject] = useState<Project | null>(() => {
+    if (!initialProjectName) return currentProjects[0] || null;
+    return currentProjects.find((p) => p.name === initialProjectName) || currentProjects[0] || null;
+  });
   const [posterTab, setPosterTab] = useState<"final" | "workspace">("final");
   const [posterSide, setPosterSide] = useState<"front" | "back">("front");
-  const [copiedPath, setCopiedPath] = useState<boolean>(false);
+  const [copiedPath, setCopiedPath] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const shakeTimerRef = useRef<number | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
+    };
+  }, []);
 
-  const handleCourseClick = (course: Course) => {
+  // Sync when navigating between semesters
+  useEffect(() => {
+    setSimulatedGrades({});
+    setShowIpsSimulator(false);
+    setSelectedAnswer(null);
+    setQuizSubmitted(false);
+    setShakingOptionIdx(null);
+    setCurrentQuizIdx(0);
+    setExpandedTopicIdx(0);
+    setPosterTab("final");
+    setPosterSide("front");
+  }, [semester.id]);
+
+  // Body scroll lock & Escape handler
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (zoomedImage) {
+          setZoomedImage(null);
+        } else {
+          onClose();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [zoomedImage, onClose]);
+
+  const activeProject =
+    selectedProject && currentProjects.some((p) => p.name === selectedProject.name)
+      ? selectedProject
+      : currentProjects[0] || null;
+
+  const { totalSks, ips, simulatedIps } = useMemo(() => {
+    const total = courses.reduce((sum, c) => sum + (c.sks || 0), 0);
+    const points = courses.reduce((sum, c) => {
+      const g = (c.grade || "A").trim().toUpperCase().charAt(0);
+      return sum + (GRADE_POINTS[g] ?? 4.0) * (c.sks || 0);
+    }, 0);
+    const simPoints = courses.reduce((sum, c) => {
+      const g = (simulatedGrades[c.name] || c.grade || "A").trim().toUpperCase().charAt(0);
+      return sum + (GRADE_POINTS[g] ?? 4.0) * (c.sks || 0);
+    }, 0);
+
+    return {
+      totalSks: total,
+      ips: total > 0 ? (points / total).toFixed(2) : "4.00",
+      simulatedIps: total > 0 ? (simPoints / total).toFixed(2) : "4.00",
+    };
+  }, [courses, simulatedGrades]);
+
+  const handleCourseSelect = (course: Course) => {
     setSelectedCourse(course);
     setSelectedAnswer(null);
     setQuizSubmitted(false);
-    setShakingOptionIndex(null);
-    setExpandedTopicIdx(null);
+    setShakingOptionIdx(null);
+    setExpandedTopicIdx(0);
     setCurrentQuizIdx(0);
   };
 
-  const currentProjects = semester.projects || [];
-  const activeProject = selectedProject && currentProjects.some(p => p.name === selectedProject.name)
-    ? selectedProject
-    : (currentProjects[0] || null);
-
-  const { color, colorGlow, rgb } = getSemesterColors(semester.colorKey);
-  const IconComponent =
-    (LucideIcons as any)[semester.iconName] || LucideIcons.Rocket;
-
-  const images = semester.images;
-  const courses = semester.courses || [];
-
-  // Calculate total SKS and GPA (IPS) dynamically for the selected semester (memoized to avoid redundant computation on interactive state changes)
-  const { totalSks, ips } = useMemo(() => {
-    const totalSksVal = courses.reduce((sum, c) => sum + (c.sks || 0), 0);
-    const totalPoints = courses.reduce((sum, c) => {
-      let pts = 4.0;
-      const gradeChar = c.grade ? c.grade.trim().toUpperCase() : "A";
-      if (gradeChar.startsWith("B")) pts = 3.0;
-      else if (gradeChar.startsWith("C")) pts = 2.0;
-      else if (gradeChar.startsWith("D")) pts = 1.0;
-      return sum + (pts * (c.sks || 0));
-    }, 0);
-    const ipsVal = totalSksVal > 0 ? (totalPoints / totalSksVal).toFixed(2) : "4.00";
-    return { totalSks: totalSksVal, ips: ipsVal };
-  }, [courses]);
-
-  // Helper to color grade badges
-  const getGradeColor = (grade: string) => {
-    const g = grade.trim().toUpperCase();
-    if (g.startsWith("A")) return { bg: "bg-emerald-500/10", text: "text-emerald-400", border: "border-emerald-500/20" };
-    if (g.startsWith("B")) return { bg: "bg-blue-500/10", text: "text-blue-400", border: "border-blue-500/20" };
-    if (g.startsWith("C")) return { bg: "bg-amber-500/10", text: "text-amber-400", border: "border-amber-500/20" };
-    return { bg: "bg-red-500/10", text: "text-red-400", border: "border-red-500/20" };
+  const handleCopy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedPath(true);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopiedPath(false);
+      }, 1800);
+    } catch {
+      setCopiedPath(false);
+    }
   };
+
+  const SemIcon = getDynamicIcon(semester.iconName, LucideIcons.Rocket);
+  const milestone = MILESTONES[semester.number] || {
+    code: "INFORMATIKA",
+    text: semester.shortDesc,
+  };
+
+  const currentIdx = semesters.findIndex((s) => s.id === semester.id);
+  const prevSemester = currentIdx > 0 ? semesters[currentIdx - 1] : null;
+  const nextSemester =
+    currentIdx >= 0 && currentIdx < semesters.length - 1
+      ? semesters[currentIdx + 1]
+      : null;
 
   return (
     <>
-      {/* Modal backdrop */}
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="semester-detail-title"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#080810]/95 px-3 py-4 backdrop-blur-md md:p-12"
         onClick={onClose}
+        className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#080A12]/90 px-3 py-4 backdrop-blur-md sm:p-6 lg:p-10"
       >
-        {/* Modal body container */}
         <motion.div
-          initial={{ scale: 0.96, y: 30, opacity: 0 }}
-          animate={{ scale: 1, y: 0, opacity: 1 }}
-          exit={{ scale: 0.96, y: -20, opacity: 0 }}
-          transition={{ type: "spring", damping: 25, stiffness: 220 }}
-          className="relative mt-4 mb-12 w-full max-w-4xl overflow-hidden rounded-xl border border-white/10 bg-[#0c0c16] shadow-[0_0_50px_rgba(0,0,0,0.8)] md:mt-8"
+          initial={{ opacity: 0, y: 20, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 12, scale: 0.98 }}
+          transition={{ duration: 0.22 }}
           onClick={(e) => e.stopPropagation()}
+          className="relative my-2 w-full max-w-5xl overflow-hidden rounded-[22px] border-2 border-line bg-panel shadow-[8px_8px_0_#080A12]"
         >
-          {/* Dynamic Top Glow Bar */}
-          <div
-            className="h-[4px] w-full"
-            style={{
-              background: `linear-gradient(90deg, ${color}, ${colorGlow})`,
-              boxShadow: `0 4px 20px ${colorGlow}`,
-            }}
-          />
+          {/* Subtle top accent line */}
+          <div className="h-[2px] w-full bg-candy-cyan" />
 
-          <div className="p-4 sm:p-6 md:p-10">
-            {/* Header Action Row */}
-            <div className="mb-6 flex items-center justify-between">
+          <div className="p-4 sm:p-6 md:p-8">
+            {/* Top Bar */}
+            <div className="mb-6 flex items-center justify-between gap-3">
               <button
+                type="button"
                 onClick={onClose}
-                className="group flex cursor-pointer items-center gap-2 rounded-full border border-white/5 bg-white/[0.03] px-4 py-2 font-mono text-xs tracking-wider text-[#8080AA] uppercase transition-all hover:border-white/10 hover:bg-white/[0.08] hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-[#080A12] px-4 py-2 font-mono text-xs text-muted transition-colors hover:border-candy-cyan/50 hover:text-ink"
               >
-                <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                Kembali ke Timeline
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                Kembali
               </button>
+
               <button
+                type="button"
                 onClick={onClose}
-                className="flex cursor-pointer items-center justify-center rounded-full border border-white/5 bg-white/[0.03] p-2.5 text-[#8080AA] transition-all hover:border-white/10 hover:bg-white/[0.08] hover:text-white"
-                aria-label="Tutup Detail"
+                aria-label="Tutup detail semester"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-line bg-[#080A12] text-muted transition-colors hover:border-candy-cyan/50 hover:text-ink"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Semester Head Title & Icon */}
-            <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-white/5 pb-6">
+            {/* Semester Header */}
+            <div className="mb-6 flex flex-col justify-between gap-5 border-b border-line pb-6 md:flex-row md:items-center">
               <div className="flex items-start gap-4">
-                <div
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/[0.02] border border-white/5 text-3xl shadow-inner shadow-white/5"
-                  style={{ color }}
-                >
-                  <IconComponent className="h-8 w-8" style={{ filter: `drop-shadow(0 0 8px ${colorGlow})` }} />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border border-line bg-[#080A12] text-candy-cyan">
+                  <SemIcon className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="rounded-[4px] border px-2.5 py-0.5 font-mono text-[10px] font-black tracking-wider uppercase"
-                      style={{ color, borderColor: `${color}40`, backgroundColor: `${color}08` }}
-                    >
-                      Semester {semester.number}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-candy-cyan/40 bg-[#080A12] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-candy-cyan">
+                      SEMESTER {semester.number}
                     </span>
-                    <span className="font-mono text-[10px] tracking-wide text-white/30 uppercase">
-                      Informatika Perjalanan
+                    <span className="font-mono text-xs text-muted">
+                      {milestone.code}
                     </span>
                   </div>
-                  <h2 className="mt-1 font-sans text-2xl font-black tracking-tight text-white sm:text-3xl md:text-4xl">
+                  <h2
+                    id="semester-detail-title"
+                    className="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
+                  >
                     {semester.title}
                   </h2>
                 </div>
               </div>
 
-              {/* Dynamic stats preview */}
-              <div className="flex gap-4 font-mono text-xs">
-                <div className="rounded-lg bg-white/[0.02] border border-white/5 px-3.5 py-2">
-                  <div className="text-white/40 text-[9px] uppercase tracking-wider">Mata Kuliah</div>
-                  <div className="mt-0.5 text-base font-bold text-white" style={{ color }}>
-                    {courses.length > 0 ? courses.length : semester.materials.length}
+              <div className="flex items-center gap-3 font-mono">
+                <div className="rounded-[14px] border border-line bg-[#080A12] px-4 py-2">
+                  <div className="text-[10px] text-muted uppercase">Matkul</div>
+                  <div className="text-base font-bold text-ink">
+                    {courses.length || semester.materials.length}
                   </div>
                 </div>
-                <div className="rounded-lg bg-white/[0.02] border border-white/5 px-3.5 py-2">
-                  <div className="text-white/40 text-[9px] uppercase tracking-wider">Proyek Akhir</div>
-                  <div className="mt-0.5 text-base font-bold text-white" style={{ color: colorGlow }}>
+                <div className="rounded-[14px] border border-line bg-[#080A12] px-4 py-2">
+                  <div className="text-[10px] text-muted uppercase">Proyek</div>
+                  <div className="text-base font-bold text-candy-cyan">
                     {semester.projects.length}
                   </div>
+                </div>
+                <div className="rounded-[14px] border border-line bg-[#080A12] px-4 py-2">
+                  <div className="text-[10px] text-muted uppercase">IPS</div>
+                  <div className="text-base font-bold text-candy-indigo">{ips}</div>
                 </div>
               </div>
             </div>
 
-            {/* PREMIUM TAB CONTROLLER */}
-            <div className="mb-6 flex flex-wrap gap-2 border-b border-white/5 pb-4">
+            {/* 3 Tabs Controller */}
+            <div
+              role="tablist"
+              aria-label="Bagian detail semester"
+              className="mb-6 flex flex-wrap gap-2 border-b border-line pb-4"
+            >
               <button
-                onClick={() => { setActiveTab("journal"); setSelectedCourse(null); }}
-                className={`flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2.5 font-mono text-xs font-semibold tracking-wider uppercase transition-all duration-350 ${activeTab === "journal"
-                    ? "bg-white text-[#080810] shadow-[0_4px_20px_rgba(255,255,255,0.1)]"
-                    : "bg-white/[0.02] border border-white/5 text-[#8080AA] hover:bg-white/[0.05] hover:text-white"
-                  }`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "journal"}
+                onClick={() => {
+                  setActiveTab("journal");
+                  setSelectedCourse(null);
+                }}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-medium transition-colors ${
+                  activeTab === "journal"
+                    ? "bg-candy-cyan text-[#080A12]"
+                    : "border border-line bg-[#080A12] text-muted hover:text-ink"
+                }`}
               >
-                <Layers className="h-4 w-4" />
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                 Jurnal &amp; Materi
               </button>
 
               <button
-                onClick={() => { setActiveTab("courses"); setSelectedCourse(null); }}
-                className={`flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2.5 font-mono text-xs font-semibold tracking-wider uppercase transition-all duration-350 ${activeTab === "courses"
-                    ? "bg-white text-[#080810] shadow-[0_4px_20px_rgba(255,255,255,0.1)]"
-                    : "bg-white/[0.02] border border-white/5 text-[#8080AA] hover:bg-white/[0.05] hover:text-white"
-                  }`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "courses"}
+                onClick={() => {
+                  setActiveTab("courses");
+                  setSelectedCourse(null);
+                }}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-medium transition-colors ${
+                  activeTab === "courses"
+                    ? "bg-candy-cyan text-[#080A12]"
+                    : "border border-line bg-[#080A12] text-muted hover:text-ink"
+                }`}
               >
-                <GraduationCap className="h-4 w-4" />
+                <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
                 Mata Kuliah ({courses.length})
               </button>
 
               <button
-                onClick={() => { setActiveTab("projects"); setSelectedCourse(null); }}
-                className={`flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2.5 font-mono text-xs font-semibold tracking-wider uppercase transition-all duration-350 ${activeTab === "projects"
-                    ? "bg-white text-[#080810] shadow-[0_4px_20px_rgba(255,255,255,0.1)]"
-                    : "bg-white/[0.02] border border-white/5 text-[#8080AA] hover:bg-white/[0.05] hover:text-white"
-                  }`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "projects"}
+                onClick={() => {
+                  setActiveTab("projects");
+                  setSelectedCourse(null);
+                }}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-medium transition-colors ${
+                  activeTab === "projects"
+                    ? "bg-candy-cyan text-[#080A12]"
+                    : "border border-line bg-[#080A12] text-muted hover:text-ink"
+                }`}
               >
-                <Award className="h-4 w-4" />
+                <Award className="h-3.5 w-3.5" aria-hidden="true" />
                 Proyek &amp; Galeri ({semester.projects.length})
               </button>
             </div>
 
-            {/* TAB CONTENT WITH ENTRY ANIMATIONS */}
+            {/* Tab Panels */}
             <AnimatePresence mode="wait">
               {activeTab === "journal" && (
                 <motion.div
-                  key="journal-tab"
-                  initial={{ opacity: 0, y: 15 }}
+                  key="journal"
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.14 }}
                   className="grid grid-cols-1 gap-6 lg:grid-cols-12"
                 >
-                  {/* Left Column: Narrative description */}
-                  <div className="lg:col-span-7 flex flex-col gap-5">
-                    <h4 className="flex items-center gap-2 font-mono text-xs tracking-wider text-white/50 uppercase">
-                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
-                      Jurnal Perjalanan Belajar
-                    </h4>
-                    <div className="flex flex-col gap-4 rounded-xl border border-white/5 bg-white/[0.01] p-5 text-justify text-sm leading-relaxed font-light text-[#F0F0FF]/90 md:p-6">
-                      {semester.fullDescription.map((para, idx) => (
-                        <p key={idx}>{para}</p>
-                      ))}
-                    </div>
+                  {/* Left: Narrative + Diagnostics + IPS Calculator */}
+                  <div className="flex flex-col gap-5 lg:col-span-7">
+                    <div className="rounded-[18px] border border-line bg-[#080A12] p-5 sm:p-6">
+                      <h3 className="mb-3 font-mono text-xs font-semibold tracking-wider text-candy-cyan uppercase">
+                        Jurnal Perjalanan Belajar
+                      </h3>
+                      <div className="flex flex-col gap-3.5 text-sm leading-relaxed text-ink/90">
+                        {semester.fullDescription.map((para, i) => (
+                          <p key={i}>{para}</p>
+                        ))}
+                      </div>
 
-                    {/* Topic Tags */}
-                    <div>
-                      <h5 className="mb-2 font-mono text-[10px] tracking-wider text-white/40 uppercase">Topik Terkait</h5>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="mt-5 flex flex-wrap gap-1.5 border-t border-line pt-4">
                         {semester.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded border border-white/5 bg-[#10101d] px-2.5 py-1 font-mono text-[10px] text-[#8080AA] hover:border-white/10"
+                            className="rounded-full border border-line bg-panel px-3 py-1 font-mono text-[11px] text-muted"
                           >
                             #{tag}
                           </span>
@@ -269,88 +422,149 @@ export default function SemesterDetail({
                       </div>
                     </div>
 
-                    {/* Cyber Academic Metrics Card */}
-                    <div className="mt-6 rounded-xl border border-[#00E5FF]/20 bg-[#12121f]/40 p-5 shadow-[0_0_20px_rgba(0,229,255,0.03)] backdrop-blur-sm">
-                      <div className="mb-3 flex items-center justify-between border-b border-white/5 pb-2">
-                        <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-[#00E5FF] uppercase">
-                          <Terminal className="h-3.5 w-3.5 animate-pulse" /> Semester Diagnostics
+                    {/* Diagnostics & Interactive IPS Calculator */}
+                    <div className="rounded-[18px] border border-line bg-[#080A12] p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                        <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-candy-cyan">
+                          <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+                          Diagnostik &amp; Kalkulator IPS
                         </span>
-                        <span className="flex items-center gap-1 font-mono text-[9px] text-[#00FFA3]">
-                          <span className="h-1.5 w-1.5 animate-ping rounded-full bg-[#00FFA3]" />
-                          STATUS: STABLE // ARCHIVED
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowIpsSimulator((prev) => !prev)}
+                          className="cursor-pointer rounded-full border border-line bg-panel px-3 py-1 font-mono text-[11px] text-ink transition-colors hover:border-candy-cyan/50"
+                        >
+                          {showIpsSimulator ? "Tutup Simulasi" : "Simulasi Nilai IPS"}
+                        </button>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-4 text-center">
-                        <div className="flex flex-col items-center justify-center rounded-lg border border-white/5 bg-black/20 p-2.5">
-                          <span className="font-mono text-[9px] text-[#8080AA] uppercase">IP Semester</span>
-                          <span className="mt-1 font-sans text-lg font-black text-white" style={{ color }}>
-                            {ips} <span className="text-[10px] font-normal text-[#8080AA]">/ 4.00</span>
-                          </span>
+                      <div className="mt-4 grid grid-cols-3 gap-3">
+                        <div className="rounded-[12px] border border-line bg-panel p-3">
+                          <div className="font-mono text-[10px] text-muted uppercase">
+                            IP Semester
+                          </div>
+                          <div className="mt-1 font-mono text-lg font-bold text-candy-cyan">
+                            {showIpsSimulator ? simulatedIps : ips}
+                            <span className="text-xs font-normal text-muted">
+                              {" "}
+                              / 4.00
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex flex-col items-center justify-center rounded-lg border border-white/5 bg-black/20 p-2.5">
-                          <span className="font-mono text-[9px] text-[#8080AA] uppercase">Total SKS</span>
-                          <span className="mt-1 font-sans text-lg font-black text-white" style={{ color: colorGlow }}>
-                            {totalSks > 0 ? totalSks : semester.materials.length * 3} <span className="text-[10px] font-normal text-[#8080AA]">SKS</span>
-                          </span>
+                        <div className="rounded-[12px] border border-line bg-panel p-3">
+                          <div className="font-mono text-[10px] text-muted uppercase">
+                            Total SKS
+                          </div>
+                          <div className="mt-1 font-mono text-lg font-bold text-ink">
+                            {totalSks || semester.materials.length * 3}
+                            <span className="text-xs font-normal text-muted">
+                              {" "}
+                              SKS
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex flex-col items-center justify-center rounded-lg border border-white/5 bg-black/20 p-2.5">
-                          <span className="font-mono text-[9px] text-[#8080AA] uppercase">Akademik</span>
-                          <span className="mt-1 font-mono text-xs font-bold text-white uppercase" style={{ color }}>
-                            {semester.number === "01" && "LOGIC_START"}
-                            {semester.number === "02" && "OOP_BOOST"}
-                            {semester.number === "03" && "DB_MASTERY"}
-                            {semester.number === "04" && "SYS_ARCH"}
-                            {semester.number === "05" && "AI_EXPLORE"}
-                            {semester.number === "06" && "REAL_SHIP"}
-                          </span>
+                        <div className="rounded-[12px] border border-line bg-panel p-3">
+                          <div className="font-mono text-[10px] text-muted uppercase">
+                            Status
+                          </div>
+                          <div className="mt-1 font-mono text-xs font-bold text-candy-indigo">
+                            {milestone.code}
+                          </div>
                         </div>
                       </div>
 
-                      {/* Milestone badge achievement note */}
-                      <div className="mt-4 flex items-start gap-2.5 rounded-lg bg-white/[0.01] border border-white/5 p-3 text-[11px] leading-relaxed text-[#8080AA] font-light">
-                        <span className="text-base select-none">🏆</span>
-                        <div>
-                          <strong className="text-white font-semibold">Milestone Tercapai: </strong>
-                          {semester.number === "01" && "Membangun pondasi logika informatika yang kuat dari CLI hingga dasar pemrograman bahasa C."}
-                          {semester.number === "02" && "Menguasai struktur data lanjutan dan arsitektur modular berorientasi objek (OOP) Java."}
-                          {semester.number === "03" && "Berhasil merancang database relasional kompleks dan arsitektur server-side yang scalable."}
-                          {semester.number === "04" && "Memahami ekosistem rekayasa perangkat lunak modern, diagram UML, dan metodologi Agile."}
-                          {semester.number === "05" && "Menerapkan integrasi kecerdasan buatan, data engineering, dan otomatisasi berbasis Python."}
-                          {semester.number === "06" && "Meluncurkan produk nyata full-stack komersial yang terintegrasi secara mandiri ke dunia nyata."}
+                      {showIpsSimulator && courses.length > 0 && (
+                        <div className="mt-4 rounded-[14px] border border-line bg-panel p-4">
+                          <div className="mb-3 flex items-center justify-between">
+                            <span className="font-mono text-[11px] text-muted">
+                              Uji skenario nilai per mata kuliah:
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setSimulatedGrades({})}
+                              className="cursor-pointer font-mono text-[11px] text-candy-cyan hover:underline"
+                            >
+                              Reset
+                            </button>
+                          </div>
+                          <div className="flex flex-col gap-2">
+                            {courses.map((course) => {
+                              const currentG = (
+                                simulatedGrades[course.name] ||
+                                course.grade ||
+                                "A"
+                              )
+                                .trim()
+                                .toUpperCase();
+                              return (
+                                <div
+                                  key={course.name}
+                                  className="flex items-center justify-between gap-3 rounded-[10px] border border-line bg-[#080A12] px-3 py-2 text-xs"
+                                >
+                                  <span className="truncate text-ink">
+                                    {course.name}{" "}
+                                    <span className="font-mono text-muted">
+                                      ({course.sks} SKS)
+                                    </span>
+                                  </span>
+                                  <div className="flex shrink-0 gap-1">
+                                    {["A", "B", "C", "D"].map((g) => (
+                                      <button
+                                        key={g}
+                                        type="button"
+                                        onClick={() =>
+                                          setSimulatedGrades((prev) => ({
+                                            ...prev,
+                                            [course.name]: g,
+                                          }))
+                                        }
+                                        className={`h-6 w-6 cursor-pointer rounded-md font-mono text-[11px] font-semibold transition-colors ${
+                                          currentG === g
+                                            ? "bg-candy-cyan text-[#080A12]"
+                                            : "border border-line text-muted hover:text-ink"
+                                        }`}
+                                      >
+                                        {g}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
+                      )}
+
+                      <p className="mt-4 rounded-[12px] border border-line bg-panel p-3 text-xs leading-relaxed text-muted">
+                        <strong className="text-ink">Capaian: </strong>
+                        {milestone.text}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Right Column: Core topics taught */}
-                  <div className="lg:col-span-5">
-                    <div className="rounded-xl border border-white/5 bg-[#12121f] p-5 sm:p-6">
-                      <h4 className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wide text-white">
-                        <BookOpen className="h-4.5 w-4.5" style={{ color }} />
+                  {/* Right: Materials + Gallery */}
+                  <div className="flex flex-col gap-5 lg:col-span-5">
+                    <div className="rounded-[18px] border border-line bg-[#080A12] p-5">
+                      <h3 className="mb-4 flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-ink uppercase">
+                        <BookOpen className="h-4 w-4 text-candy-cyan" aria-hidden="true" />
                         Materi Inti Perkuliahan
-                      </h4>
-                      <div className="flex flex-col gap-4">
-                        {semester.materials.map((item, idx) => {
-                          const MatIcon =
-                            (LucideIcons as any)[item.iconName] ||
-                            LucideIcons.BookOpen;
+                      </h3>
+                      <div className="flex flex-col divide-y divide-line">
+                        {semester.materials.map((item) => {
+                          const MatIcon = getDynamicIcon(item.iconName);
                           return (
                             <div
-                              key={idx}
-                              className="flex items-start gap-3 border-b border-white/5 pb-3 last:border-0 last:pb-0"
+                              key={item.name}
+                              className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
                             >
-                              <div
-                                className="mt-0.5 rounded-lg bg-white/[0.02] border border-white/5 p-2 shrink-0"
-                                style={{ color }}
-                              >
-                                <MatIcon className="h-4 w-4" />
-                              </div>
+                              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-panel text-candy-cyan">
+                                <MatIcon className="h-4 w-4" aria-hidden="true" />
+                              </span>
                               <div>
-                                <span className="block font-sans text-xs font-semibold text-white">
+                                <h4 className="text-xs font-semibold text-ink">
                                   {item.name}
-                                </span>
-                                <p className="mt-1 text-[11px] leading-relaxed text-[#8080AA] font-light">
+                                </h4>
+                                <p className="mt-1 text-xs leading-relaxed text-muted">
                                   {item.description}
                                 </p>
                               </div>
@@ -359,419 +573,398 @@ export default function SemesterDetail({
                         })}
                       </div>
                     </div>
+
+                    {semester.images && semester.images.length > 0 && (
+                      <div className="rounded-[18px] border border-line bg-[#080A12] p-5">
+                        <h3 className="mb-3 font-mono text-xs font-semibold tracking-wider text-ink uppercase">
+                          Galeri Dokumentasi ({semester.images.length})
+                        </h3>
+                        <div className="grid grid-cols-2 gap-2.5">
+                          {semester.images.map((img) => (
+                            <button
+                              key={img.url}
+                              type="button"
+                              onClick={() => setZoomedImage(img)}
+                              className="group relative aspect-[16/10] cursor-pointer overflow-hidden rounded-[12px] border border-line bg-panel"
+                            >
+                              <img
+                                src={assetUrl(img.url)}
+                                alt={img.caption}
+                                loading="lazy"
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                              <span className="absolute right-2 bottom-2 rounded-full bg-[#080A12]/80 p-1.5 text-ink opacity-0 transition-opacity group-hover:opacity-100">
+                                <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               )}
 
               {activeTab === "courses" && (
                 <motion.div
-                  key={selectedCourse ? `course-detail-${selectedCourse.name}` : "courses-list"}
-                  initial={{ opacity: 0, y: 15 }}
+                  key={selectedCourse ? `course-${selectedCourse.name}` : "courses"}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.14 }}
                 >
                   {!selectedCourse ? (
-                    <>
-                      <div className="mb-4 rounded-xl bg-[#12121f]/50 border border-white/5 p-4 text-xs font-mono text-[#8080AA]">
-                        💡 Berikut adalah daftar mata kuliah formal pada semester ini. **Klik salah satu mata kuliah** untuk membuka portal pembelajaran interaktif (Silabus &amp; Mini-Kuis)!
-                      </div>
+                    <div>
+                      <p className="mb-4 rounded-[12px] border border-line bg-[#080A12] px-4 py-3 font-mono text-xs text-muted">
+                        Pilih salah satu mata kuliah di bawah untuk membuka silabus pembelajaran dan 3 kuis uji pemahaman.
+                      </p>
 
                       {courses.length > 0 ? (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                          {courses.map((course, idx) => {
-                            const gradeStyle = getGradeColor(course.grade);
-                            return (
-                              <motion.button
-                                key={idx}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: idx * 0.05 }}
-                                onClick={() => handleCourseClick(course)}
-                                className="group/course text-left w-full cursor-pointer flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.01] p-4 transition-all duration-300 hover:border-white/20 hover:bg-white/[0.03]"
-                                style={{
-                                  boxShadow: `0 0 15px rgba(${rgb}, 0)`
-                                }}
-                                whileHover={{
-                                  boxShadow: `0 0 20px rgba(${rgb}, 0.03)`,
-                                  y: -2
-                                }}
-                              >
-                                <div className="flex items-center gap-3">
-                                  <div
-                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.02] border border-white/5 text-white/40 transition-colors group-hover/course:text-white"
-                                    style={{ color: `${color}cc` }}
-                                  >
-                                    <GraduationCap className="h-5 w-5" />
-                                  </div>
-                                  <div>
-                                    <span className="block font-sans text-sm font-bold text-white transition-colors group-hover/course:text-white/90">
-                                      {course.name}
-                                    </span>
-                                    <span className="font-mono text-[10px] text-white/30 flex items-center gap-1.5 mt-0.5">
-                                      <span>Bobot: {course.sks} SKS</span>
-                                      <span>•</span>
-                                      <span className="text-[#00E5FF] group-hover/course:underline text-[9px] uppercase tracking-wider font-semibold">Klik untuk Belajar →</span>
-                                    </span>
-                                  </div>
-                                </div>
-
-                                <span
-                                  className={`rounded border px-2.5 py-1 font-mono text-xs font-bold ${gradeStyle.bg} ${gradeStyle.text} ${gradeStyle.border} shadow-[0_0_12px_rgba(0,0,0,0.25)]`}
-                                >
-                                  {course.grade}
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {courses.map((course) => (
+                            <button
+                              key={course.name}
+                              type="button"
+                              onClick={() => handleCourseSelect(course)}
+                              className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-[16px] border border-line bg-[#080A12] p-4 text-left transition-colors hover:border-candy-cyan/50 hover:bg-bg-elevated/60"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-line bg-panel text-candy-cyan">
+                                  <GraduationCap className="h-5 w-5" aria-hidden="true" />
                                 </span>
-                              </motion.button>
-                            );
-                          })}
+                                <div className="min-w-0">
+                                  <h3 className="text-sm font-semibold text-ink break-words">
+                                    {course.name}
+                                  </h3>
+                                  <p className="mt-0.5 font-mono text-xs text-muted">
+                                    {course.sks} SKS ·{" "}
+                                    <span className="text-candy-cyan">
+                                      Silabus &amp; Kuis →
+                                    </span>
+                                  </p>
+                                </div>
+                              </div>
+
+                              <span className="shrink-0 rounded-full border border-candy-cyan/35 bg-panel px-2.5 py-1 font-mono text-xs font-semibold text-candy-cyan">
+                                {course.grade}
+                              </span>
+                            </button>
+                          ))}
                         </div>
                       ) : (
-                        <div className="rounded-xl border border-dashed border-white/10 py-12 text-center text-xs font-mono text-[#8080AA]">
-                          Tidak ada detail mata kuliah formal terdaftar untuk semester ini.
+                        <div className="rounded-[18px] border border-line bg-[#080A12] p-10 text-center font-mono text-xs text-muted">
+                          Belum ada mata kuliah terdaftar pada semester ini.
                         </div>
                       )}
-                    </>
+                    </div>
                   ) : (
-                    /* ── HIGH-END FUTURISTIC CYBER HOLOGRAM DARK VIEW ── */
-                    <div className="flex flex-col gap-6 rounded-2xl bg-[#0c0c16]/95 text-[#f0f0ff] border border-white/10 p-5 md:p-8 shadow-[0_0_50px_rgba(0,0,0,0.8)] relative overflow-hidden animate-shimmer">
-                      {/* Immersive floating neon bubble background glows */}
-                      <div className="absolute -top-20 -right-20 h-96 w-96 rounded-full opacity-[0.14] blur-3xl pointer-events-none animate-float-1" style={{ backgroundColor: color }} />
-                      <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full opacity-[0.08] blur-3xl pointer-events-none animate-float-2" style={{ backgroundColor: colorGlow }} />
-                      <div className="absolute top-1/2 left-1/3 h-64 w-64 rounded-full opacity-[0.03] bg-cyan-500 blur-3xl pointer-events-none" />
+                    /* Interactive Course Portal */
+                    <div className="rounded-[18px] border border-line bg-[#080A12] p-5 sm:p-6">
+                      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCourse(null)}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-panel px-3.5 py-1.5 font-mono text-xs text-muted transition-colors hover:border-candy-cyan/50 hover:text-ink"
+                        >
+                          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                          Daftar Mata Kuliah
+                        </button>
 
-                      {/* Learning Header Panel */}
-                      <div className="flex flex-col gap-4 rounded-xl border border-white/5 bg-white/[0.01] p-5 shadow-inner relative overflow-hidden z-10 animate-shimmer">
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                          <button
-                            onClick={() => setSelectedCourse(null)}
-                            className="group flex self-start cursor-pointer items-center gap-1.5 rounded-md border border-white/5 bg-white/[0.02] px-3.5 py-1.5 font-mono text-[10px] tracking-wider text-[#8080AA] uppercase transition-all hover:border-white/15 hover:bg-white/[0.08] hover:text-white"
-                          >
-                            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5 icon-rotate-hover" style={{ color }} />
-                            Daftar Mata Kuliah
-                          </button>
-
-                          <div className="flex items-center gap-3">
-                            {/* Pulse System Live Status */}
-                            <div className="hidden sm:flex items-center gap-2 rounded-full bg-[#12121f]/80 border border-white/10 px-3.5 py-1 text-[9px] font-mono tracking-wider shadow-[0_0_12px_rgba(0,229,255,0.1)] relative">
-                              <span className="h-1.5 w-1.5 animate-ping rounded-full bg-[#00ffa3]" />
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#00ffa3] absolute left-[14px] top-[11px]" />
-                              <span className="text-[#8080aa] uppercase">Status:</span>
-                              <span className="font-bold text-[#00ffa3]">LEARNING_CORE_ONLINE</span>
-                              <span className="text-white/20 select-none">|</span>
-                              <span className="text-cyan-400 font-bold animate-pulse">DB_SECURE</span>
-                            </div>
-
-                            <span className="rounded bg-white/5 border border-white/10 px-2.5 py-0.5 font-mono text-[10px] text-[#8080AA]">
-                              {selectedCourse.sks} SKS
-                            </span>
-                            <span className="rounded bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-400">
-                              Nilai: {selectedCourse.grade}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div>
-                          <span className="font-mono text-[9px] tracking-widest text-[#8080AA] uppercase flex items-center gap-1.5 font-semibold">
-                            <BookOpenCheck className="h-3.5 w-3.5 text-cyan-400 icon-pulse-glowing" style={{ color }} /> Interactive Learning Module
+                        <div className="flex items-center gap-2 font-mono text-xs">
+                          <span className="rounded-full border border-line bg-panel px-3 py-1 text-muted">
+                            {selectedCourse.sks} SKS
                           </span>
-                          <h3 className="mt-1.5 font-sans text-2xl font-black text-white sm:text-3xl tracking-tight">
-                            {selectedCourse.name}
-                          </h3>
-                          <p className="mt-3 text-sm leading-relaxed text-[#8080AA] font-light text-justify">
-                            {courseSyllabus[selectedCourse.name]?.description || "Materi pembelajaran komprehensif mencakup teori dasar dan implementasi praktis."}
-                          </p>
+                          <span className="rounded-full border border-candy-cyan/35 bg-panel px-3 py-1 font-semibold text-candy-cyan">
+                            Nilai: {selectedCourse.grade}
+                          </span>
                         </div>
                       </div>
 
-                      {/* Main Interactive Grid: Left (Syllabus Topics), Right (Interactive Quiz) */}
-                      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 z-10 relative">
-                        {/* Left Column: 4 Study Topics (Accordion cards) */}
-                        <div className="lg:col-span-7 flex flex-col gap-4">
-                          <h4 className="flex items-center gap-2 font-mono text-xs tracking-wider text-white/40 uppercase font-bold">
-                            <BookIcon className="h-4 w-4 text-cyan-400 icon-rotate-hover" style={{ color }} />
+                      <h3 className="text-xl font-bold text-ink sm:text-2xl">
+                        {selectedCourse.name}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted">
+                        {courseSyllabus[selectedCourse.name]?.description ||
+                          "Materi pembelajaran mencakup teori dasar dan penerapan praktis."}
+                      </p>
+
+                      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+                        {/* Left: Syllabus Accordion */}
+                        <div className="flex flex-col gap-3 lg:col-span-7">
+                          <h4 className="font-mono text-xs font-semibold tracking-wider text-muted uppercase">
                             Silabus Pembelajaran
                           </h4>
 
-                          <div className="flex flex-col gap-3">
-                            {(courseSyllabus[selectedCourse.name]?.topics || [
-                              { title: "Pengenalan Dasar", description: "Mempelajari konsep dasar dan fundamental mata kuliah ini.", keyConcept: "Memahami fondasi awal sangat penting untuk materi tingkat lanjut." },
-                              { title: "Metodologi & Implementasi", description: "Penerapan teori dasar ke dalam skenario dunia nyata.", keyConcept: "Latihan praktis memperkuat pemahaman teoretis secara logis." },
-                              { title: "Studi Kasus & Analisis", description: "Menganalisis studi kasus nyata untuk memecahkan masalah.", keyConcept: "Analisis kritis membantu menemukan efisiensi solusi sistem." },
-                              { title: "Evaluasi & Projek Akhir", description: "Mengintegrasikan seluruh materi dalam sebuah solusi akhir.", keyConcept: "Projek akhir membuktikan penguasaan kompetensi secara utuh." }
-                            ]).map((topic, index) => {
-                              const isExpanded = expandedTopicIdx === index;
-                              return (
-                                <div
-                                  key={index}
-                                  className="rounded-xl border border-white/5 bg-[#12121f]/35 overflow-hidden transition-all duration-300 hover:border-white/15 hover:bg-white/[0.02] animate-shimmer"
-                                  style={{
-                                    borderColor: isExpanded ? `${color}40` : "rgba(255, 255, 255, 0.05)"
-                                  }}
-                                >
-                                  <button
-                                    onClick={() => setExpandedTopicIdx(isExpanded ? null : index)}
-                                    className="w-full flex items-center justify-between p-4 cursor-pointer text-left focus:outline-none group/topic"
-                                  >
-                                    <div className="flex items-start gap-3">
-                                      <span className="font-mono text-xs font-bold transition-transform duration-300 group-hover/topic:scale-125 group-hover/topic:rotate-12" style={{ color }}>
-                                        0{index + 1}
-                                      </span>
-                                      <div>
-                                        <span className="block font-sans text-sm font-bold text-white leading-snug group-hover/topic:text-[#00E5FF] transition-colors">
-                                          {topic.title}
-                                        </span>
-                                        <p className="mt-1 text-xs text-[#8080AA] font-light line-clamp-1">
-                                          {topic.description}
-                                        </p>
-                                      </div>
-                                    </div>
-                                    <span className="text-[#8080AA] ml-2 shrink-0 group-hover/topic:text-white transition-colors">
-                                      {isExpanded ? <ChevronUp className="h-4 w-4 icon-rotate-hover" /> : <ChevronDown className="h-4 w-4 icon-rotate-hover" />}
-                                    </span>
-                                  </button>
-
-                                  <AnimatePresence initial={false}>
-                                    {isExpanded && (
-                                      <motion.div
-                                        initial={{ height: 0, opacity: 0 }}
-                                        animate={{ height: "auto", opacity: 1 }}
-                                        exit={{ height: 0, opacity: 0 }}
-                                        transition={{ duration: 0.25 }}
-                                        className="overflow-hidden border-t border-white/5 bg-black/20"
-                                      >
-                                        <div className="p-4 flex flex-col gap-3">
-                                          <p className="text-xs leading-relaxed text-[#8080AA] text-justify font-light">
-                                            {topic.description}
-                                          </p>
-                                          <div
-                                            className="rounded-lg border p-3.5 text-xs font-mono shadow-inner relative overflow-hidden animate-shimmer"
-                                            style={{ borderColor: `${color}30`, color: colorGlow, backgroundColor: `${color}06` }}
-                                          >
-                                            <div className="absolute top-2 right-2 opacity-10">
-                                              <Terminal className="h-8 w-8 text-cyan-400 icon-pulse-glowing" />
-                                            </div>
-                                            <span className="block text-[10px] text-white/30 uppercase tracking-widest font-semibold mb-1 flex items-center gap-1">
-                                              <Sparkles className="h-3 w-3 text-cyan-400 icon-pulse-glowing" /> Konsep Kunci / Teori Utama
-                                            </span>
-                                            <span className="text-[#F0F0FF]/90 font-light leading-relaxed">
-                                              {topic.keyConcept}
-                                            </span>
-                                          </div>
-                                        </div>
-                                      </motion.div>
-                                    )}
-                                  </AnimatePresence>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Right Column: Holographic Interactive Quiz Card */}
-                        <div className="lg:col-span-5 flex flex-col gap-4">
-                          <h4 className="flex items-center gap-2 font-mono text-xs tracking-wider text-white/40 uppercase font-bold">
-                            <QuestionIcon className="h-4 w-4 text-cyan-400 icon-rotate-hover" style={{ color: colorGlow }} />
-                            Uji Pemahaman (Kuis {currentQuizIdx + 1}/3)
-                          </h4>
-
-                          {(() => {
-                            const quizzes = courseSyllabus[selectedCourse.name]?.quizzes || [];
-                            const activeQuiz = quizzes[currentQuizIdx] || {
-                              question: `Apa fokus utama dari mata kuliah ${selectedCourse.name}?`,
-                              options: [
-                                "Hanya menghafal rumus tanpa pemahaman",
-                                "Menguasai konsep teoretis dan penerapan praktisnya",
-                                "Menghindari pengerjaan projek akhir",
-                                "Membuat sistem tanpa melakukan testing"
-                              ],
-                              correctIndex: 1,
-                              explanation: "Fokus utama setiap kuliah di Informatika adalah menyelaraskan pemahaman teoretis yang matang dengan penerapan praktis yang efisien."
-                            };
-
-                            if (quizSubmitted && currentQuizIdx === 2 && selectedAnswer === activeQuiz.correctIndex) {
-                              // Render Congratulations Summary Screen
-                              return (
-                                <motion.div
-                                  initial={{ opacity: 0, scale: 0.95 }}
-                                  animate={{ opacity: 1, scale: 1 }}
-                                  className="rounded-2xl border border-emerald-500/30 bg-[#0d0d1a]/85 p-6 shadow-[0_0_40px_rgba(16,185,129,0.15)] flex flex-col items-center text-center gap-4 relative overflow-hidden animate-shimmer"
-                                >
-                                  <div className="absolute top-0 left-0 w-full h-[4px] bg-gradient-to-r from-emerald-400 to-teal-400" />
-                                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 shadow-inner animate-bounce">
-                                    <LucideIcons.Trophy className="h-7 w-7 text-emerald-400" />
-                                  </div>
-
-                                  <div>
-                                    <h5 className="font-sans text-base font-black text-white flex items-center justify-center gap-1.5">
-                                      Selamat! Pemahaman Sempurna <Sparkles className="h-4 w-4 text-[#00ffa3] icon-pulse-glowing" />
-                                    </h5>
-                                    <p className="mt-2 text-xs leading-relaxed text-[#8080AA] font-light">
-                                      Anda telah berhasil menyelesaikan seluruh **3 kuis pemahaman** untuk mata kuliah **{selectedCourse.name}** dengan hasil memuaskan!
-                                    </p>
-                                  </div>
-
-                                  <div className="mt-3 flex flex-col gap-2.5 w-full">
-                                    <button
-                                      onClick={() => setSelectedCourse(null)}
-                                      className="group w-full cursor-pointer rounded-lg bg-white py-3 font-sans text-xs font-bold text-[#080810] shadow-md transition-all hover:bg-[#00ffa3] hover:shadow-[0_0_15px_rgba(0,255,163,0.3)] active:scale-95 uppercase tracking-wider flex items-center justify-center gap-2"
-                                    >
-                                      <GraduationCap className="h-4 w-4 icon-rotate-hover" />
-                                      Mata Kuliah Lain
-                                    </button>
-                                    <button
-                                      onClick={() => {
-                                        setSelectedAnswer(null);
-                                        setQuizSubmitted(false);
-                                        setShakingOptionIndex(null);
-                                        setCurrentQuizIdx(0);
-                                      }}
-                                      className="cursor-pointer font-mono text-[10px] font-bold text-[#00E5FF] hover:text-[#00ffa3] py-1.5 uppercase transition-colors"
-                                    >
-                                      Ulangi Kuis ↺
-                                    </button>
-                                  </div>
-                                </motion.div>
-                              );
-                            }
-
+                          {(
+                            courseSyllabus[selectedCourse.name]?.topics || [
+                              {
+                                title: "Pengenalan Dasar",
+                                description:
+                                  "Konsep fundamental dan struktur materi utama.",
+                                keyConcept:
+                                  "Pondasi konseptual membantu memahami penerapan lanjutan.",
+                              },
+                            ]
+                          ).map((topic, index) => {
+                            const isExpanded = expandedTopicIdx === index;
                             return (
                               <div
-                                className="rounded-2xl border p-5 bg-[#12121f]/40 border-white/5 shadow-lg text-white flex flex-col gap-4 relative transition-all duration-500 overflow-hidden animate-shimmer"
-                                style={{
-                                  borderColor: quizSubmitted ? "rgba(16, 185, 129, 0.3)" : "rgba(255, 255, 255, 0.05)",
-                                  boxShadow: quizSubmitted ? "0 0 25px rgba(16, 185, 129, 0.05)" : "none"
-                                }}
+                                key={topic.title}
+                                className={`overflow-hidden rounded-[14px] border bg-panel transition-colors ${
+                                  isExpanded
+                                    ? "border-candy-cyan/50"
+                                    : "border-line"
+                                }`}
                               >
-                                {/* Holographic glowing progress bar */}
-                                <div className="flex flex-col gap-1.5">
-                                  <div className="flex items-center justify-between">
-                                    <span className="font-mono text-[9px] tracking-widest text-[#8080AA] uppercase flex items-center gap-1.5 font-bold">
-                                      <Sparkles className="h-3.5 w-3.5 text-cyan-400 icon-pulse-glowing" style={{ color: colorGlow }} /> Kuis {currentQuizIdx + 1} dari 3
+                                <button
+                                  type="button"
+                                  aria-expanded={isExpanded}
+                                  onClick={() =>
+                                    setExpandedTopicIdx(isExpanded ? null : index)
+                                  }
+                                  className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left"
+                                >
+                                  <div className="flex items-start gap-3">
+                                    <span className="font-mono text-xs font-bold text-candy-cyan">
+                                      0{index + 1}
                                     </span>
-                                    <span className="font-mono text-[9px] text-[#40405A]">ID: #{(selectedCourse.name.length * 7 + currentQuizIdx) % 100}</span>
-                                  </div>
-                                  <div className="h-[4px] w-full bg-white/5 rounded-full overflow-hidden border border-white/5 relative">
-                                    <div
-                                      className="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-emerald-400 transition-all duration-500"
-                                      style={{
-                                        boxShadow: `0 0 10px ${colorGlow}`,
-                                        width: `${((currentQuizIdx + (quizSubmitted ? 1 : 0)) / 3) * 100}%`
-                                      }}
-                                    />
-                                  </div>
-                                </div>
-
-                                <p className="font-sans text-sm font-bold text-white leading-normal mt-1">
-                                  {activeQuiz.question}
-                                </p>
-
-                                <div className="flex flex-col gap-2 mt-1">
-                                  {activeQuiz.options.map((option, idx) => {
-                                    const isSelected = selectedAnswer === idx;
-                                    const isCorrect = idx === activeQuiz.correctIndex;
-                                    const isShaking = shakingOptionIndex === idx;
-
-                                    let buttonStyle = "border-white/5 bg-[#12121f]/50 text-[#8080aa] hover:border-cyan-400/30 hover:bg-[#1a1a2e]/60 hover:text-white";
-                                    let optionIcon = <HelpCircle className="h-3.5 w-3.5 opacity-35 group-hover:opacity-85 group-hover:text-cyan-400 transition-all duration-300 icon-rotate-hover" />;
-
-                                    if (isSelected) {
-                                      if (quizSubmitted && isCorrect) {
-                                        buttonStyle = "border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold animate-pulse-glow shadow-[0_0_20px_rgba(16,185,129,0.25)]";
-                                        optionIcon = <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 animate-bounce" />;
-                                      } else if (!quizSubmitted && isCorrect) {
-                                        buttonStyle = "border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold animate-pulse-glow shadow-[0_0_20px_rgba(16,185,129,0.25)]";
-                                        optionIcon = <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 animate-bounce" />;
-                                      } else {
-                                        buttonStyle = "border-red-500 bg-red-500/10 text-red-400 font-bold shadow-[0_0_20px_rgba(239,68,68,0.25)]";
-                                        optionIcon = <AlertCircle className="h-3.5 w-3.5 text-red-400 animate-pulse" />;
-                                      }
-                                    }
-
-                                    return (
-                                      <button
-                                        key={idx}
-                                        disabled={quizSubmitted}
-                                        onClick={() => {
-                                          if (isCorrect) {
-                                            setSelectedAnswer(idx);
-                                            setQuizSubmitted(true);
-                                            setShakingOptionIndex(null);
-                                          } else {
-                                            setSelectedAnswer(idx);
-                                            setShakingOptionIndex(idx);
-                                            // Reset shake after 400ms
-                                            setTimeout(() => {
-                                              setShakingOptionIndex(null);
-                                            }, 400);
-                                          }
-                                        }}
-                                        className={`group option-btn w-full cursor-pointer text-left rounded-xl border p-3.5 font-sans text-xs leading-normal transition-all duration-200 outline-none focus:outline-none hover:scale-[1.01] active:scale-[0.99] ${buttonStyle} ${isShaking ? "animate-shake" : ""
-                                          }`}
-                                        style={{ color: isSelected ? undefined : `${color}cc` }}
-                                      >
-                                        <div className="flex items-start justify-between gap-2.5">
-                                          <div className="flex items-start gap-2.5">
-                                            <span className="font-mono opacity-40 select-none font-bold">
-                                              {String.fromCharCode(65 + idx)}.
-                                            </span>
-                                            <span className="text-white/95 group-hover:text-white transition-colors">{option}</span>
-                                          </div>
-                                          <div className="shrink-0 pt-0.5">
-                                            {optionIcon}
-                                          </div>
-                                        </div>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-
-                                {/* Answers evaluation state */}
-                                <AnimatePresence>
-                                  {quizSubmitted && (
-                                    <motion.div
-                                      initial={{ opacity: 0, height: 0 }}
-                                      animate={{ opacity: 1, height: "auto" }}
-                                      exit={{ opacity: 0, height: 0 }}
-                                      transition={{ duration: 0.3 }}
-                                      className="overflow-hidden"
-                                    >
-                                      <div className="mt-3 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col gap-2.5 shadow-inner">
-                                        <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-emerald-400 uppercase">
-                                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400 animate-pulse" /> Jawaban Benar! 🎉
-                                        </span>
-                                        <p className="text-xs leading-relaxed text-[#8080aa] font-light text-justify">
-                                          {activeQuiz.explanation}
-                                        </p>
-
-                                        {/* Continue Navigation Button */}
-                                        {currentQuizIdx < 2 && (
-                                          <button
-                                            onClick={() => {
-                                              setCurrentQuizIdx(prev => prev + 1);
-                                              setSelectedAnswer(null);
-                                              setQuizSubmitted(false);
-                                              setShakingOptionIndex(null);
-                                            }}
-                                            className="group mt-3 flex items-center justify-center gap-1.5 cursor-pointer rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 font-sans text-xs font-bold text-white shadow-lg shadow-indigo-500/30 transition-all hover:from-indigo-500 hover:to-violet-500 hover:shadow-indigo-500/50 active:scale-95 self-end uppercase tracking-wider"
-                                          >
-                                            Pertanyaan Selanjutnya <ArrowRight className="h-4 w-4 icon-rotate-hover" />
-                                          </button>
-                                        )}
+                                    <div>
+                                      <div className="text-sm font-semibold text-ink">
+                                        {topic.title}
                                       </div>
-                                    </motion.div>
+                                      {!isExpanded && (
+                                        <p className="mt-0.5 text-xs text-muted line-clamp-1">
+                                          {topic.description}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  {isExpanded ? (
+                                    <ChevronUp className="h-4 w-4 shrink-0 text-muted" />
+                                  ) : (
+                                    <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
                                   )}
+                                </button>
 
-                                  {!quizSubmitted && selectedAnswer !== null && shakingOptionIndex !== null && (
+                                <AnimatePresence initial={false}>
+                                  {isExpanded && (
                                     <motion.div
-                                      initial={{ opacity: 0, y: -5 }}
-                                      animate={{ opacity: 1, y: 0 }}
-                                      className="flex items-center gap-1.5 font-mono text-[10px] text-red-400 uppercase bg-red-500/5 border border-red-500/20 p-2.5 rounded-xl shadow-sm"
+                                      initial={{ height: 0, opacity: 0 }}
+                                      animate={{ height: "auto", opacity: 1 }}
+                                      exit={{ height: 0, opacity: 0 }}
+                                      transition={{ duration: 0.2 }}
+                                      className="overflow-hidden border-t border-line bg-[#080A12]/70"
                                     >
-                                      <AlertCircle className="h-4 w-4 shrink-0 text-red-500 animate-pulse" /> Jawaban Kurang Tepat! Silakan coba lagi.
+                                      <div className="flex flex-col gap-3 p-4">
+                                        <p className="text-xs leading-relaxed text-muted">
+                                          {topic.description}
+                                        </p>
+                                        <div className="rounded-[12px] border border-candy-cyan/25 bg-panel p-3">
+                                          <span className="block font-mono text-[10px] font-semibold tracking-wider text-candy-cyan uppercase">
+                                            Konsep Kunci
+                                          </span>
+                                          <p className="mt-1 text-xs leading-relaxed text-ink">
+                                            {topic.keyConcept}
+                                          </p>
+                                        </div>
+                                      </div>
                                     </motion.div>
                                   )}
                                 </AnimatePresence>
                               </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Right: Interactive Quiz */}
+                        <div className="flex flex-col gap-3 lg:col-span-5">
+                          {(() => {
+                            const quizzes =
+                              courseSyllabus[selectedCourse.name]?.quizzes || [
+                                {
+                                  question: `Apa fokus utama dari mata kuliah ${selectedCourse.name}?`,
+                                  options: [
+                                    "Menghafal definisi tanpa praktik",
+                                    "Menyelaraskan teori dengan implementasi praktis",
+                                    "Mengabaikan evaluasi solusi",
+                                    "Menghindari perancangan terstruktur",
+                                  ],
+                                  correctIndex: 1,
+                                  explanation:
+                                    "Pembelajaran Informatika menuntut pemahaman teori sekaligus penerapan praktis.",
+                                },
+                              ];
+                            const totalQuizzes = quizzes.length;
+                            const safeIdx = Math.min(currentQuizIdx, totalQuizzes - 1);
+                            const activeQuiz = quizzes[safeIdx];
+                            const isFinished =
+                              quizSubmitted &&
+                              safeIdx === totalQuizzes - 1 &&
+                              selectedAnswer === activeQuiz.correctIndex;
+
+                            return (
+                              <>
+                                <div className="flex items-center justify-between">
+                                  <h4 className="font-mono text-xs font-semibold tracking-wider text-muted uppercase">
+                                    Uji Pemahaman ({safeIdx + 1}/{totalQuizzes})
+                                  </h4>
+                                  <span className="font-mono text-[11px] text-muted">
+                                    ID #{(selectedCourse.name.length * 7 + safeIdx) % 100}
+                                  </span>
+                                </div>
+
+                                {isFinished ? (
+                                  <div className="flex flex-col items-center rounded-[16px] border border-candy-cyan/40 bg-panel p-6 text-center">
+                                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-candy-cyan/40 bg-[#080A12] text-candy-cyan">
+                                      <Trophy className="h-6 w-6" aria-hidden="true" />
+                                    </div>
+                                    <h5 className="mt-3 text-base font-bold text-ink">
+                                      Semua {totalQuizzes} Kuis Selesai
+                                    </h5>
+                                    <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                                      Anda menyelesaikan seluruh soal evaluasi untuk mata kuliah{" "}
+                                      <span className="text-ink">
+                                        {selectedCourse.name}
+                                      </span>
+                                      .
+                                    </p>
+
+                                    <div className="mt-5 flex w-full flex-col gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => setSelectedCourse(null)}
+                                        className="w-full cursor-pointer rounded-full bg-candy-cyan py-2.5 text-xs font-semibold text-[#080A12] transition-colors hover:bg-[#38BDF8]"
+                                      >
+                                        Pilih Mata Kuliah Lain
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setSelectedAnswer(null);
+                                          setQuizSubmitted(false);
+                                          setShakingOptionIdx(null);
+                                          setCurrentQuizIdx(0);
+                                        }}
+                                        className="w-full cursor-pointer rounded-full border border-line bg-[#080A12] py-2 font-mono text-xs text-muted hover:text-ink"
+                                      >
+                                        Ulangi Kuis
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="flex flex-col gap-4 rounded-[16px] border border-line bg-panel p-5">
+                                    {/* Progress bar */}
+                                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#080A12]">
+                                      <div
+                                        className="h-full bg-candy-cyan transition-all duration-300"
+                                        style={{
+                                          width: `${
+                                            ((safeIdx + (quizSubmitted ? 1 : 0)) /
+                                              totalQuizzes) *
+                                            100
+                                          }%`,
+                                        }}
+                                      />
+                                    </div>
+
+                                    <p className="text-sm font-semibold leading-snug text-ink">
+                                      {activeQuiz.question}
+                                    </p>
+
+                                    <div className="flex flex-col gap-2">
+                                      {activeQuiz.options.map((opt, idx) => {
+                                        const isSelected = selectedAnswer === idx;
+                                        const isCorrect = idx === activeQuiz.correctIndex;
+                                        const isShaking = shakingOptionIdx === idx;
+
+                                        let style =
+                                          "border-line bg-[#080A12] text-ink hover:border-candy-cyan/50";
+                                        if (isSelected) {
+                                          style = isCorrect
+                                            ? "border-emerald-400 bg-emerald-500/10 text-emerald-300"
+                                            : "border-rose-400 bg-rose-500/10 text-rose-300";
+                                        }
+
+                                        return (
+                                          <button
+                                            key={idx}
+                                            type="button"
+                                            disabled={quizSubmitted}
+                                            onClick={() => {
+                                              if (isCorrect) {
+                                                setSelectedAnswer(idx);
+                                                setQuizSubmitted(true);
+                                                setShakingOptionIdx(null);
+                                              } else {
+                                                setSelectedAnswer(idx);
+                                                setShakingOptionIdx(idx);
+                                                if (shakeTimerRef.current !== null) {
+                                                  window.clearTimeout(shakeTimerRef.current);
+                                                }
+                                                shakeTimerRef.current = window.setTimeout(() => {
+                                                  shakeTimerRef.current = null;
+                                                  setShakingOptionIdx(null);
+                                                }, 400);
+                                              }
+                                            }}
+                                            className={`flex w-full cursor-pointer items-start justify-between gap-2.5 rounded-[12px] border p-3 text-left text-xs transition-colors ${style} ${
+                                              isShaking ? "animate-quiz-shake" : ""
+                                            }`}
+                                          >
+                                            <span className="flex items-start gap-2">
+                                              <span className="font-mono text-muted">
+                                                {String.fromCharCode(65 + idx)}.
+                                              </span>
+                                              <span>{opt}</span>
+                                            </span>
+                                            {isSelected && isCorrect ? (
+                                              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                                            ) : isSelected ? (
+                                              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                                            ) : (
+                                              <HelpCircle className="h-4 w-4 shrink-0 text-muted/40" />
+                                            )}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+
+                                    {quizSubmitted && (
+                                      <div className="rounded-[12px] border border-emerald-500/30 bg-emerald-500/10 p-3.5">
+                                        <p className="font-mono text-[11px] font-semibold text-emerald-300 uppercase">
+                                          Jawaban Tepat
+                                        </p>
+                                        <p className="mt-1 text-xs leading-relaxed text-ink/90">
+                                          {activeQuiz.explanation}
+                                        </p>
+                                        {safeIdx < totalQuizzes - 1 && (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setCurrentQuizIdx((prev) => prev + 1);
+                                              setSelectedAnswer(null);
+                                              setQuizSubmitted(false);
+                                              setShakingOptionIdx(null);
+                                            }}
+                                            className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-candy-cyan px-4 py-2 text-xs font-semibold text-[#080A12] hover:bg-[#38BDF8]"
+                                          >
+                                            Soal Berikutnya
+                                            <ArrowRight className="h-3.5 w-3.5" />
+                                          </button>
+                                        )}
+                                      </div>
+                                    )}
+
+                                    {!quizSubmitted &&
+                                      selectedAnswer !== null &&
+                                      selectedAnswer !== activeQuiz.correctIndex && (
+                                        <div className="rounded-[12px] border border-rose-500/30 bg-rose-500/10 px-3 py-2 font-mono text-xs text-rose-300">
+                                          Belum tepat. Coba opsi lain.
+                                        </div>
+                                      )}
+                                  </div>
+                                )}
+                              </>
                             );
                           })()}
                         </div>
@@ -783,71 +976,68 @@ export default function SemesterDetail({
 
               {activeTab === "projects" && (
                 <motion.div
-                  key="projects-tab"
-                  initial={{ opacity: 0, y: 15 }}
+                  key="projects"
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.14 }}
                   className="grid grid-cols-1 gap-6 lg:grid-cols-12"
                 >
-                  {/* Left Column: Project list */}
-                  <div className="lg:col-span-6 flex flex-col gap-4">
-                    <h4 className="flex items-center gap-2 font-mono text-xs tracking-wider text-white/50 uppercase">
-                      <Award className="h-4 w-4" style={{ color }} />
-                      Daftar Proyek &amp; Tugas
-                    </h4>
+                  {/* Left: Project Selector List */}
+                  <div className="flex flex-col gap-3 lg:col-span-5">
+                    <h3 className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-muted uppercase">
+                      <Award className="h-4 w-4 text-candy-cyan" aria-hidden="true" />
+                      Daftar Proyek ({currentProjects.length})
+                    </h3>
 
-                    <div className="flex flex-col gap-3.5">
-                      {currentProjects.map((proj, idx) => {
-                        const isActive = activeProject && activeProject.name === proj.name;
+                    <div className="flex flex-col gap-2.5">
+                      {currentProjects.map((proj) => {
+                        const isActive =
+                          activeProject && activeProject.name === proj.name;
                         return (
                           <button
                             key={proj.name}
+                            type="button"
                             onClick={() => {
                               setSelectedProject(proj);
-                              setPosterTab("final"); // Reset poster view tab when changing project
-                              setPosterSide("front"); // Reset poster side when changing project
+                              setPosterTab("final");
+                              setPosterSide("front");
                             }}
-                            className={`group/proj text-left w-full cursor-pointer rounded-xl border p-4.5 transition-all duration-300 ${isActive
-                                ? "bg-[#12121f]/90 border-white/20 shadow-[0_0_20px_rgba(255,255,255,0.02)]"
-                                : "border-white/5 bg-[#12121f]/35 hover:border-white/10 hover:bg-white/[0.02]"
-                              }`}
-                            style={{
-                              borderColor: isActive ? color : undefined,
-                            }}
+                            className={`w-full cursor-pointer rounded-[16px] border p-4 text-left transition-colors ${
+                              isActive
+                                ? "border-candy-cyan bg-bg-elevated"
+                                : "border-line bg-[#080A12] hover:border-candy-cyan/40"
+                            }`}
                           >
                             <div className="flex items-start gap-3">
-                              <div
-                                className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.02] border border-white/5 text-xs transition-colors"
-                                style={{ color: isActive ? color : "#8080AA" }}
-                              >
+                              <span className="mt-0.5 text-candy-cyan">
                                 {proj.videoUrl ? (
-                                  <LucideIcons.Video className="h-4.5 w-4.5" />
+                                  <Video className="h-4 w-4" aria-hidden="true" />
                                 ) : proj.backImage ? (
-                                  <LucideIcons.PenTool className="h-4.5 w-4.5" />
+                                  <PenTool className="h-4 w-4" aria-hidden="true" />
                                 ) : proj.workspaceImage ? (
-                                  <LucideIcons.Layout className="h-4.5 w-4.5" />
+                                  <Layout className="h-4 w-4" aria-hidden="true" />
                                 ) : proj.downloadUrl ? (
-                                  <LucideIcons.FileDown className="h-4.5 w-4.5" />
+                                  <FileDown className="h-4 w-4" aria-hidden="true" />
                                 ) : proj.projectUrl ? (
-                                  <LucideIcons.Globe className="h-4.5 w-4.5" />
+                                  <Globe className="h-4 w-4" aria-hidden="true" />
                                 ) : (
-                                  <LucideIcons.Terminal className="h-4.5 w-4.5" />
+                                  <Terminal className="h-4 w-4" aria-hidden="true" />
                                 )}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <h5 className="font-sans text-sm font-bold text-white transition-colors group-hover/proj:text-white/90">
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <h4 className="text-sm font-semibold text-ink">
                                   {proj.name}
-                                </h5>
-                                <p className="mt-1 text-[11px] leading-relaxed font-light text-[#8080AA] line-clamp-2">
+                                </h4>
+                                <p className="mt-1 text-xs leading-relaxed text-muted line-clamp-2">
                                   {proj.description}
                                 </p>
-                                {proj.tags && proj.tags.length > 0 && (
+                                {proj.tags && (
                                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                                     {proj.tags.map((t) => (
                                       <span
                                         key={t}
-                                        className="rounded-[3px] border border-white/5 bg-black/40 px-1.5 py-0.5 font-mono text-[9px] text-[#8080AA]"
+                                        className="rounded-full border border-line bg-panel px-2 py-0.5 font-mono text-[10px] text-muted"
                                       >
                                         #{t}
                                       </span>
@@ -862,573 +1052,525 @@ export default function SemesterDetail({
                     </div>
                   </div>
 
-                  {/* Right Column: Premium Image attachments / Interactive Media Center */}
-                  <div className="lg:col-span-6 flex flex-col gap-4">
-                    <h4 className="flex items-center gap-2 font-mono text-xs tracking-wider text-white/50 uppercase">
-                      <LucideIcons.MonitorPlay className="h-4 w-4 text-[#00E5FF]" />
-                      Interactive Media Center
-                    </h4>
+                  {/* Right: Interactive Media Center */}
+                  <div className="flex flex-col gap-3 lg:col-span-7">
+                    <h3 className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-muted uppercase">
+                      <MonitorPlay className="h-4 w-4 text-candy-cyan" aria-hidden="true" />
+                      Media Viewer
+                    </h3>
 
                     {activeProject ? (
-                      <div className="rounded-xl border border-white/5 bg-[#12121f]/20 p-4.5 flex flex-col gap-4 shadow-lg">
-                        {/* Interactive Viewer Header */}
-                        <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
-                          <span className="font-mono text-[10px] tracking-wider text-white/50 uppercase flex items-center gap-1.5 font-bold">
-                            <LucideIcons.Cpu className="h-3.5 w-3.5" style={{ color }} /> Screen: {activeProject.name}
+                      <div className="flex flex-col gap-4 rounded-[18px] border border-line bg-[#080A12] p-4 sm:p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                          <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-ink">
+                            <Cpu className="h-3.5 w-3.5 text-candy-cyan" aria-hidden="true" />
+                            {activeProject.name}
                           </span>
-                          <span className="font-mono text-[9px] text-[#8080AA] uppercase">
-                            // Mode: {activeProject.videoUrl ? "VIDEO_FEED" : activeProject.backImage ? "DUAL_SIDE" : activeProject.workspaceImage ? "SPLIT_VIEW" : activeProject.downloadUrl ? "DOWNLOAD_MODE" : activeProject.projectUrl ? "WEB_VIEW" : "STATIC_IMG"}
+                          <span className="font-mono text-[11px] text-muted">
+                            MODE:{" "}
+                            {activeProject.videoUrl
+                              ? "VIDEO_FEED"
+                              : activeProject.backImage
+                                ? "DUAL_SIDE"
+                                : activeProject.workspaceImage
+                                  ? "SPLIT_VIEW"
+                                  : activeProject.downloadUrl
+                                    ? "DOWNLOAD_MODE"
+                                    : activeProject.projectUrl
+                                      ? "WEB_VIEW"
+                                      : "STATIC_IMG"}
                           </span>
                         </div>
 
-                        {/* Media Rendering Area */}
                         {activeProject.videoUrl ? (
-                          /* Video Viewer */
                           <div className="flex flex-col gap-3">
-                            {/* Video Selection Tabs if videoUrl2 exists */}
                             {activeProject.videoUrl2 && (
-                              <div className="flex rounded-lg bg-black/40 p-1 border border-white/5">
+                              <div className="flex gap-1.5 rounded-full border border-line bg-panel p-1">
                                 <button
+                                  type="button"
                                   onClick={() => setPosterSide("front")}
-                                  className={`flex-1 flex justify-center items-center gap-1.5 py-1.5 font-mono text-[10px] uppercase font-semibold transition-all rounded cursor-pointer ${posterSide === "front"
-                                      ? "bg-white text-[#080810]"
-                                      : "text-[#8080AA] hover:text-white"
-                                    }`}
+                                  className={`flex-1 cursor-pointer rounded-full py-1.5 font-mono text-xs transition-colors ${
+                                    posterSide === "front"
+                                      ? "bg-candy-cyan font-semibold text-[#080A12]"
+                                      : "text-muted hover:text-ink"
+                                  }`}
                                 >
-                                  <LucideIcons.Video className="h-3.5 w-3.5" /> Animasi 1
+                                  Animasi 1
                                 </button>
                                 <button
+                                  type="button"
                                   onClick={() => setPosterSide("back")}
-                                  className={`flex-1 flex justify-center items-center gap-1.5 py-1.5 font-mono text-[10px] uppercase font-semibold transition-all rounded cursor-pointer ${posterSide === "back"
-                                      ? "bg-white text-[#080810]"
-                                      : "text-[#8080AA] hover:text-white"
-                                    }`}
+                                  className={`flex-1 cursor-pointer rounded-full py-1.5 font-mono text-xs transition-colors ${
+                                    posterSide === "back"
+                                      ? "bg-candy-cyan font-semibold text-[#080A12]"
+                                      : "text-muted hover:text-ink"
+                                  }`}
                                 >
-                                  <LucideIcons.Video className="h-3.5 w-3.5" /> Animasi 2
+                                  Animasi 2
                                 </button>
                               </div>
                             )}
 
-                            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-black aspect-[16/9] shadow-inner flex items-center justify-center">
-                              {activeProject.videoUrl?.includes("drive.google.com") ? (
+                            <div className="aspect-video overflow-hidden rounded-[12px] border border-line bg-black">
+                              {activeProject.videoUrl.includes("drive.google.com") ? (
                                 <iframe
-                                  src={activeProject.videoUrl.replace("/view?usp=drive_link", "/preview").replace("/view", "/preview")}
-                                  className="h-full w-full rounded-lg border-0"
+                                  src={activeProject.videoUrl
+                                    .replace("/view?usp=drive_link", "/preview")
+                                    .replace("/view", "/preview")}
+                                  loading="lazy"
+                                  referrerPolicy="no-referrer"
+                                  className="h-full w-full border-0"
                                   allow="autoplay"
                                   title={`Preview ${activeProject.name}`}
                                 />
                               ) : (
                                 <video
-                                  key={posterSide === "front" ? activeProject.videoUrl : activeProject.videoUrl2}
-                                  src={posterSide === "front" ? activeProject.videoUrl : activeProject.videoUrl2}
-                                  poster={activeProject.image}
+                                  key={
+                                    posterSide === "front"
+                                      ? activeProject.videoUrl
+                                      : activeProject.videoUrl2
+                                  }
+                                  src={assetUrl(
+                                    posterSide === "front"
+                                      ? activeProject.videoUrl
+                                      : activeProject.videoUrl2
+                                  )}
+                                  poster={assetUrl(activeProject.image)}
                                   controls
                                   className="h-full w-full object-contain"
-                                  style={{ outline: "none" }}
                                 />
                               )}
                             </div>
-
-                            <div className="rounded-lg bg-white/[0.01] border border-white/5 p-3.5 font-mono text-[10px] leading-relaxed text-[#8080AA]">
-                              <span className="block text-white font-semibold mb-1 flex items-center gap-1.5">
-                                <LucideIcons.FileVideo className="h-3.5 w-3.5 text-cyan-400" /> Spesifikasi Media Video
-                              </span>
-                              <div className="flex flex-col gap-1.5 text-[9px] mt-1 text-[#8080AA]/80">
-                                <div>Format File: <span className="text-white">MP4</span></div>
-                                <div>Resolusi: <span className="text-white">HD / 1080p </span></div>
-                              </div>
-                            </div>
+                            <p className="flex items-center gap-2 font-mono text-xs text-muted">
+                              <FileVideo className="h-4 w-4 text-candy-cyan" />
+                              {activeProject.description}
+                            </p>
                           </div>
                         ) : activeProject.backImage ? (
-                          /* Adobe Illustrator Poster with Front/Back toggle */
                           <div className="flex flex-col gap-3">
-                            {/* Front / Back Selection Tabs */}
-                            <div className="flex rounded-lg bg-black/40 p-1 border border-white/5">
+                            <div className="flex gap-1.5 rounded-full border border-line bg-panel p-1">
                               <button
+                                type="button"
                                 onClick={() => setPosterSide("front")}
-                                className={`flex-1 flex justify-center items-center gap-1.5 py-1.5 font-mono text-[10px] uppercase font-semibold transition-all rounded cursor-pointer ${posterSide === "front"
-                                    ? "bg-white text-[#080810]"
-                                    : "text-[#8080AA] hover:text-white"
-                                  }`}
+                                className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full py-1.5 font-mono text-xs transition-colors ${
+                                  posterSide === "front"
+                                    ? "bg-candy-cyan font-semibold text-[#080A12]"
+                                    : "text-muted hover:text-ink"
+                                }`}
                               >
-                                <LucideIcons.FileImage className="h-3.5 w-3.5" /> Sisi Depan
+                                <FileImage className="h-3.5 w-3.5" /> Sisi Depan
                               </button>
                               <button
+                                type="button"
                                 onClick={() => setPosterSide("back")}
-                                className={`flex-1 flex justify-center items-center gap-1.5 py-1.5 font-mono text-[10px] uppercase font-semibold transition-all rounded cursor-pointer ${posterSide === "back"
-                                    ? "bg-white text-[#080810]"
-                                    : "text-[#8080AA] hover:text-white"
-                                  }`}
+                                className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full py-1.5 font-mono text-xs transition-colors ${
+                                  posterSide === "back"
+                                    ? "bg-candy-cyan font-semibold text-[#080A12]"
+                                    : "text-muted hover:text-ink"
+                                }`}
                               >
-                                <LucideIcons.RotateCcw className="h-3.5 w-3.5" /> Sisi Belakang
+                                <RotateCcw className="h-3.5 w-3.5" /> Sisi Belakang
                               </button>
                             </div>
 
-                            {/* Display front or back */}
-                            <div
-                              className="group/viewer relative overflow-hidden rounded-xl border border-white/10 bg-black cursor-pointer aspect-[16/9] flex items-center justify-center shadow-2xl"
-                              onClick={() => setZoomedImage({
-                                url: posterSide === "front" ? activeProject.image! : activeProject.backImage!,
-                                caption: posterSide === "front" ? "Sisi Depan — Desain Gift Voucher F45 (Adobe Illustrator)" : "Sisi Belakang — Desain Gift Voucher F45 (Adobe Illustrator)"
-                              })}
-                              title="Klik untuk memperbesar gambar"
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setZoomedImage({
+                                  url:
+                                    posterSide === "front"
+                                      ? activeProject.image!
+                                      : activeProject.backImage!,
+                                  caption: `${activeProject.name} (${posterSide === "front" ? "Sisi Depan" : "Sisi Belakang"})`,
+                                })
+                              }
+                              className="group relative aspect-video w-full cursor-pointer overflow-hidden rounded-[12px] border border-line bg-black"
                             >
                               <img
-                                src={posterSide === "front" ? activeProject.image : activeProject.backImage}
-                                alt={`${activeProject.name} — ${posterSide === "front" ? "Depan" : "Belakang"}`}
-                                className="h-full w-full object-contain scale-100 transition-transform duration-500 hover:scale-[1.02]"
+                                src={assetUrl(
+                                  posterSide === "front"
+                                    ? activeProject.image
+                                    : activeProject.backImage
+                                )}
+                                alt={`${activeProject.name} · ${posterSide === "front" ? "Depan" : "Belakang"}`}
+                                className="h-full w-full object-contain"
                               />
-                              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-4">
-                                <span className="absolute top-3 right-3 rounded-full bg-black/60 p-2 text-white opacity-0 transition-opacity duration-300 group-hover/viewer:opacity-100">
-                                  <ZoomIn className="h-4.5 w-4.5" />
-                                </span>
-                                <p className="font-mono text-[10px] text-white flex items-center gap-1.5 font-bold">
-                                  <Sparkles className="h-3 w-3 text-[#00E5FF] animate-pulse" />
-                                  {posterSide === "front" ? "Tampilan Sisi Depan Gift Voucher" : "Tampilan Sisi Belakang Gift Voucher"}
-                                </p>
-                              </div>
-                            </div>
+                              <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[#080A12]/85 px-3 py-1 font-mono text-[11px] text-ink opacity-0 transition-opacity group-hover:opacity-100">
+                                <ZoomIn className="h-3.5 w-3.5" /> Perbesar
+                              </span>
+                            </button>
 
-                            <div className="rounded-lg bg-[#12121f]/50 border border-white/5 p-3.5 text-xs text-[#8080AA] font-light leading-relaxed text-justify">
-                              {posterSide === "front" ? (
-                                <p>
-                                  🎨 <strong>Sisi Depan</strong>: Desain Gift Voucher F45 Training menampilkan visual dinamis dengan foto aksi olahraga, branding logo F45, promo "FREE 2 WEEK PASS", dan detail program seperti 10 Different Exercise, 15 Second of Rest, dan 45 Second of Workout. Disusun dengan layout profesional menggunakan Adobe Illustrator.
-                                </p>
-                              ) : (
-                                <p>
-                                  🔄 <strong>Sisi Belakang</strong>: Tampilan sisi belakang Gift Voucher dengan tata letak alternatif yang tetap konsisten dalam brand identity F45. Menampilkan komposisi visual dan tipografi yang berbeda namun harmonis dengan sisi depan.
-                                </p>
-                              )}
-                            </div>
+                            <p className="text-xs leading-relaxed text-muted">
+                              {activeProject.description}
+                            </p>
                           </div>
                         ) : activeProject.workspaceImage ? (
-                          /* Poster Viewer with Double View toggle tabs */
                           <div className="flex flex-col gap-3">
-                            {/* View Selection Tabs */}
-                            <div className="flex rounded-lg bg-black/40 p-1 border border-white/5">
+                            <div className="flex gap-1.5 rounded-full border border-line bg-panel p-1">
                               <button
+                                type="button"
                                 onClick={() => setPosterTab("final")}
-                                className={`flex-1 flex justify-center items-center gap-1.5 py-1.5 font-mono text-[10px] uppercase font-semibold transition-all rounded cursor-pointer ${posterTab === "final"
-                                    ? "bg-white text-[#080810]"
-                                    : "text-[#8080AA] hover:text-white"
-                                  }`}
+                                className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full py-1.5 font-mono text-xs transition-colors ${
+                                  posterTab === "final"
+                                    ? "bg-candy-cyan font-semibold text-[#080A12]"
+                                    : "text-muted hover:text-ink"
+                                }`}
                               >
-                                <LucideIcons.FileImage className="h-3.5 w-3.5" /> Hasil Akhir (JPG)
+                                <FileImage className="h-3.5 w-3.5" /> Hasil Akhir (JPG)
                               </button>
                               <button
+                                type="button"
                                 onClick={() => setPosterTab("workspace")}
-                                className={`flex-1 flex justify-center items-center gap-1.5 py-1.5 font-mono text-[10px] uppercase font-semibold transition-all rounded cursor-pointer ${posterTab === "workspace"
-                                    ? "bg-white text-[#080810]"
-                                    : "text-[#8080AA] hover:text-white"
-                                  }`}
+                                className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full py-1.5 font-mono text-xs transition-colors ${
+                                  posterTab === "workspace"
+                                    ? "bg-candy-cyan font-semibold text-[#080A12]"
+                                    : "text-muted hover:text-ink"
+                                }`}
                               >
-                                <LucideIcons.Sliders className="h-3.5 w-3.5" /> Workspace (PPT)
+                                <Sliders className="h-3.5 w-3.5" /> Workspace (PPT)
                               </button>
                             </div>
 
-                            {/* Display selected image */}
-                            <div
-                              className="group/viewer relative overflow-hidden rounded-xl border border-white/10 bg-black cursor-pointer aspect-[3/4] flex items-center justify-center shadow-2xl"
-                              onClick={() => setZoomedImage({
-                                url: posterTab === "final" ? activeProject.image! : activeProject.workspaceImage!,
-                                caption: posterTab === "final" ? "Hasil Akhir Desain Poster Match Day (Format JPG)" : "Workspace Editing Desain Poster di Microsoft PowerPoint"
-                              })}
-                              title="Klik untuk memperbesar gambar"
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setZoomedImage({
+                                  url:
+                                    posterTab === "final"
+                                      ? activeProject.image!
+                                      : activeProject.workspaceImage!,
+                                  caption: `${activeProject.name} (${posterTab === "final" ? "Hasil Akhir" : "Workspace PPT"})`,
+                                })
+                              }
+                              className="group relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-[12px] border border-line bg-black"
                             >
                               <img
-                                src={posterTab === "final" ? activeProject.image : activeProject.workspaceImage}
+                                src={assetUrl(
+                                  posterTab === "final"
+                                    ? activeProject.image
+                                    : activeProject.workspaceImage
+                                )}
                                 alt={activeProject.name}
-                                className="h-full w-full object-contain scale-100 transition-transform duration-500 hover:scale-[1.02]"
+                                className="h-full w-full object-contain"
                               />
-                              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-4">
-                                <span className="absolute top-3 right-3 rounded-full bg-black/60 p-2 text-white opacity-0 transition-opacity duration-300 group-hover/viewer:opacity-100">
-                                  <ZoomIn className="h-4.5 w-4.5" />
-                                </span>
-                                <p className="font-mono text-[10px] text-white flex items-center gap-1.5 font-bold">
-                                  <Sparkles className="h-3 w-3 text-[#00E5FF] animate-pulse" />
-                                  {posterTab === "final" ? "Tampilan Hasil Desain Akhir (Ekspor JPG)" : "Proses Desain & Editing di PowerPoint (Workspace)"}
-                                </p>
-                              </div>
-                            </div>
+                              <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[#080A12]/85 px-3 py-1 font-mono text-[11px] text-ink opacity-0 transition-opacity group-hover:opacity-100">
+                                <ZoomIn className="h-3.5 w-3.5" /> Perbesar
+                              </span>
+                            </button>
 
-                            <div className="rounded-lg bg-[#12121f]/50 border border-white/5 p-3.5 text-xs text-[#8080AA] font-light leading-relaxed text-justify">
-                              {posterTab === "final" ? (
-                                <p>
-                                  🇮🇩 🆚 🇹🇭 <strong>Hasil Akhir Poster Match Day</strong>: Poster bertema pertandingan sepak bola Indonesia vs Thailand. Dibuat menggunakan kombinasi aset cutout pemain sepak bola, perpaduan warna yang solid, efek bayangan, serta layout modern bertuliskan 'Match Day' secara vertikal. Semuanya disusun dan diedit secara penuh di Microsoft PowerPoint, lalu diekspor sebagai file JPG berkualitas tinggi.
-                                </p>
-                              ) : (
-                                <p>
-                                  💻 <strong>Proses Desain di PPT</strong>: Screenshot di atas menunjukkan tampilan antarmuka saat proses editing poster di Microsoft PowerPoint. Layouting dilakukan secara manual menggunakan fitur <em>remove background</em> gambar bawaan PPT, penggabungan elemen shape, pengaturan font teks, hingga overlay background bertema tekstur semen/grunge.
-                                </p>
-                              )}
-                            </div>
+                            <p className="text-xs leading-relaxed text-muted">
+                              {activeProject.description}
+                            </p>
                           </div>
                         ) : activeProject.downloadUrl ? (
-                          /* PDF / File Downloader and Previewer */
-                          <div className="flex flex-col gap-3 animate-shimmer">
-                            {/* Document Switcher if downloadUrl2 exists */}
+                          <div className="flex flex-col gap-3">
                             {activeProject.downloadUrl2 && (
-                              <div className="flex rounded-lg bg-black/40 p-1 border border-white/5">
+                              <div className="flex gap-1.5 rounded-full border border-line bg-panel p-1">
                                 <button
+                                  type="button"
                                   onClick={() => setPosterSide("front")}
-                                  className={`flex-1 flex justify-center items-center gap-1.5 py-1.5 font-mono text-[10px] uppercase font-semibold transition-all rounded cursor-pointer ${posterSide === "front"
-                                      ? "bg-white text-[#080810]"
-                                      : "text-[#8080AA] hover:text-white"
-                                    }`}
+                                  className={`flex-1 cursor-pointer rounded-full py-1.5 font-mono text-xs transition-colors ${
+                                    posterSide === "front"
+                                      ? "bg-candy-cyan font-semibold text-[#080A12]"
+                                      : "text-muted hover:text-ink"
+                                  }`}
                                 >
-                                  <LucideIcons.FileText className="h-3.5 w-3.5" /> Bagian 1 (UTS)
+                                  Bagian 1 (UTS)
                                 </button>
                                 <button
+                                  type="button"
                                   onClick={() => setPosterSide("back")}
-                                  className={`flex-1 flex justify-center items-center gap-1.5 py-1.5 font-mono text-[10px] uppercase font-semibold transition-all rounded cursor-pointer ${posterSide === "back"
-                                      ? "bg-white text-[#080810]"
-                                      : "text-[#8080AA] hover:text-white"
-                                    }`}
+                                  className={`flex-1 cursor-pointer rounded-full py-1.5 font-mono text-xs transition-colors ${
+                                    posterSide === "back"
+                                      ? "bg-candy-cyan font-semibold text-[#080A12]"
+                                      : "text-muted hover:text-ink"
+                                  }`}
                                 >
-                                  <LucideIcons.FileText className="h-3.5 w-3.5" /> Bagian 2 (UAS)
+                                  Bagian 2 (UAS)
                                 </button>
                               </div>
                             )}
 
-                            {/* View mode toggle: Preview vs File Info */}
-                            <div className="flex rounded-lg bg-black/40 p-1 border border-white/5">
+                            <div className="flex gap-1.5 rounded-full border border-line bg-panel p-1">
                               <button
+                                type="button"
                                 onClick={() => setPosterTab("final")}
-                                className={`flex-1 flex justify-center items-center gap-1.5 py-1.5 font-mono text-[10px] uppercase font-semibold transition-all rounded cursor-pointer ${posterTab === "final"
-                                    ? "bg-white text-[#080810]"
-                                    : "text-[#8080AA] hover:text-white"
-                                  }`}
+                                className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full py-1.5 font-mono text-xs transition-colors ${
+                                  posterTab === "final"
+                                    ? "bg-candy-cyan font-semibold text-[#080A12]"
+                                    : "text-muted hover:text-ink"
+                                }`}
                               >
-                                <LucideIcons.Eye className="h-3.5 w-3.5" /> PDF Preview
+                                <Eye className="h-3.5 w-3.5" /> PDF Preview
                               </button>
                               <button
+                                type="button"
                                 onClick={() => setPosterTab("workspace")}
-                                className={`flex-1 flex justify-center items-center gap-1.5 py-1.5 font-mono text-[10px] uppercase font-semibold transition-all rounded cursor-pointer ${posterTab === "workspace"
-                                    ? "bg-white text-[#080810]"
-                                    : "text-[#8080AA] hover:text-white"
-                                  }`}
+                                className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full py-1.5 font-mono text-xs transition-colors ${
+                                  posterTab === "workspace"
+                                    ? "bg-candy-cyan font-semibold text-[#080A12]"
+                                    : "text-muted hover:text-ink"
+                                }`}
                               >
-                                <LucideIcons.Info className="h-3.5 w-3.5" /> Informasi File
+                                <Info className="h-3.5 w-3.5" /> Informasi File
                               </button>
                             </div>
 
                             {posterTab === "final" ? (
-                              /* Embedded PDF Frame */
-                              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#080810] aspect-[16/10] shadow-inner flex items-center justify-center">
+                              <div className="aspect-[16/10] overflow-hidden rounded-[12px] border border-line bg-panel">
                                 <iframe
-                                  key={posterSide === "front" ? activeProject.downloadUrl : activeProject.downloadUrl2}
-                                  src={`${posterSide === "front" ? activeProject.downloadUrl : activeProject.downloadUrl2}#toolbar=0&navpanes=0`}
-                                  className="h-full w-full rounded-lg border-0"
+                                  key={
+                                    posterSide === "front"
+                                      ? activeProject.downloadUrl
+                                      : activeProject.downloadUrl2
+                                  }
+                                  src={`${assetUrl(
+                                    posterSide === "front"
+                                      ? activeProject.downloadUrl
+                                      : activeProject.downloadUrl2
+                                  )}#toolbar=0&navpanes=0`}
+                                  loading="lazy"
+                                  className="h-full w-full border-0"
                                   title={`Preview ${activeProject.name}`}
                                 />
                               </div>
                             ) : (
-                              /* File Info and Download details */
-                              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-black/40 p-6 flex flex-col items-center justify-center text-center gap-4 aspect-[16/10] shadow-inner">
-                                {/* Floating glow behind file icon */}
-                                <div 
-                                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full opacity-[0.1] blur-2xl pointer-events-none" 
-                                  style={{ backgroundColor: color }} 
-                                />
-                                
-                                <div 
-                                  className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/[0.02] border border-white/5 transition-colors shadow-inner" 
-                                  style={{ color }}
-                                >
-                                  <LucideIcons.FileText className="h-10 w-10 text-cyan-400" style={{ color }} />
-                                </div>
-                                <div className="z-10">
-                                  <h5 className="font-sans text-sm font-bold text-white max-w-[280px] mx-auto line-clamp-2">
-                                    {activeProject.name} {activeProject.downloadUrl2 ? (posterSide === "front" ? "— Bagian 1 (UTS)" : "— Bagian 2 (UAS)") : ""}
-                                  </h5>
-                                  <p className="mt-1 font-mono text-[10px] text-[#8080AA] uppercase">
-                                    Format: PDF • Ukuran: {
-                                      posterSide === "front"
-                                        ? (activeProject.downloadUrl?.includes("imk1") ? "601 KB" : activeProject.downloadUrl?.includes("pbo") ? "405 KB" : activeProject.downloadUrl?.includes("numerik") ? "1.1 MB" : "178 KB")
-                                        : (activeProject.downloadUrl2?.includes("imk2") ? "292 KB" : "405 KB")
-                                    }
-                                  </p>
-                                </div>
-
-                                <div className="z-10 rounded border border-white/5 bg-black/40 px-3 py-1.5 font-mono text-[9px] text-[#8080AA] max-w-[280px] truncate">
-                                  Path: {posterSide === "front" ? activeProject.downloadUrl : activeProject.downloadUrl2}
-                                </div>
+                              <div className="flex aspect-[16/10] flex-col items-center justify-center gap-3 rounded-[12px] border border-line bg-panel p-6 text-center">
+                                <FileText className="h-10 w-10 text-candy-cyan" />
+                                <p className="text-sm font-semibold text-ink">
+                                  {activeProject.name}
+                                </p>
+                                <p className="font-mono text-xs text-muted">
+                                  Path:{" "}
+                                  {posterSide === "front"
+                                    ? activeProject.downloadUrl
+                                    : activeProject.downloadUrl2}
+                                </p>
                               </div>
                             )}
 
-                            {/* Download Action Row */}
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                               <a
-                                href={posterSide === "front" ? activeProject.downloadUrl : activeProject.downloadUrl2}
+                                href={assetUrl(
+                                  posterSide === "front"
+                                    ? activeProject.downloadUrl
+                                    : activeProject.downloadUrl2
+                                )}
                                 download
-                                className="flex-1 group cursor-pointer rounded-lg bg-white py-3 font-sans text-xs font-bold text-[#080810] shadow-md transition-all hover:bg-[#00ffa3] hover:shadow-[0_0_15px_rgba(0,255,163,0.3)] active:scale-95 uppercase tracking-wider flex items-center justify-center gap-2"
+                                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-candy-cyan px-4 py-2.5 text-xs font-semibold text-[#080A12] hover:bg-[#38BDF8]"
                               >
-                                <LucideIcons.Download className="h-4 w-4 icon-rotate-hover" />
-                                Unduh PDF
+                                <Download className="h-4 w-4" /> Unduh PDF
                               </a>
                               <button
+                                type="button"
                                 onClick={() => {
-                                  const targetUrl = posterSide === "front" ? activeProject.downloadUrl : activeProject.downloadUrl2;
-                                  const fullUrl = window.location.origin + targetUrl;
-                                  navigator.clipboard.writeText(fullUrl);
-                                  setCopiedPath(true);
-                                  setTimeout(() => setCopiedPath(false), 2000);
+                                  const path =
+                                    posterSide === "front"
+                                      ? activeProject.downloadUrl
+                                      : activeProject.downloadUrl2;
+                                  if (path) {
+                                    handleCopy(new URL(assetUrl(path), window.location.href).href);
+                                  }
                                 }}
-                                className="px-4 cursor-pointer rounded-lg bg-white/[0.02] border border-white/5 font-mono text-[10px] font-bold text-[#8080AA] hover:text-white hover:border-[#ffffff]/15 transition-all flex items-center justify-center gap-1.5"
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2.5 font-mono text-xs text-ink hover:border-candy-cyan/50"
                               >
                                 {copiedPath ? (
                                   <>
-                                    <LucideIcons.Check className="h-3.5 w-3.5 text-emerald-400" />
+                                    <Check className="h-3.5 w-3.5 text-emerald-400" />
                                     Tersalin
                                   </>
                                 ) : (
                                   <>
-                                    <LucideIcons.Copy className="h-3.5 w-3.5" />
+                                    <Copy className="h-3.5 w-3.5" />
                                     Salin Link
                                   </>
                                 )}
                               </button>
                             </div>
-
-                            <div className="rounded-lg bg-[#12121f]/50 border border-white/5 p-3.5 text-xs text-[#8080AA] font-light leading-relaxed text-justify">
-                              Dokumen akademik berupa {activeProject.name} ini dikonversi dari file format Word (.docx) ke file format PDF (.pdf) untuk mempermudah distribusi dan visualisasi portofolio.
-                            </div>
                           </div>
                         ) : activeProject.projectUrl ? (
-                          /* Web Project Viewer */
-                          <div className="flex flex-col gap-3 animate-shimmer">
-                            {/* Browser Mockup Container */}
-                            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#080810] aspect-[16/10] shadow-inner flex flex-col">
-                              {/* Browser Title Bar */}
-                              <div className="flex items-center gap-2 bg-[#12121f] px-4 py-2.5 border-b border-white/5">
-                                <div className="flex gap-1.5">
-                                  <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-                                  <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
-                                  <span className="w-2.5 h-2.5 rounded-full bg-green-500/80" />
+                          <div className="flex flex-col gap-3">
+                            <div className="overflow-hidden rounded-[12px] border border-line bg-panel">
+                              <div className="flex items-center gap-2 border-b border-line bg-[#080A12] px-3 py-2">
+                                <div className="flex gap-1.5" aria-hidden="true">
+                                  <span className="h-2.5 w-2.5 rounded-full bg-candy-pink/80" />
+                                  <span className="h-2.5 w-2.5 rounded-full bg-candy-orange/80" />
+                                  <span className="h-2.5 w-2.5 rounded-full bg-candy-lime/80" />
                                 </div>
-                                <div className="flex-1 max-w-[400px] mx-auto bg-black/40 border border-white/5 rounded px-3 py-1 font-mono text-[9px] text-[#8080AA] truncate flex items-center justify-center gap-1.5 select-all">
-                                  <LucideIcons.Globe className="h-3 w-3 text-cyan-400" style={{ color }} /> {activeProject.projectUrl}
-                                </div>
+                                <span className="truncate font-mono text-[11px] text-muted">
+                                  {activeProject.projectUrl}
+                                </span>
                               </div>
 
-                              {/* Website Image or Cyberpunk placeholder */}
-                              <div className="flex-1 relative overflow-hidden flex items-center justify-center p-6 bg-black/20">
-                                {activeProject.image ? (
+                              {activeProject.image && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setZoomedImage({
+                                      url: activeProject.image!,
+                                      caption: activeProject.name,
+                                    })
+                                  }
+                                  className="group relative aspect-video w-full cursor-pointer overflow-hidden bg-black"
+                                >
                                   <img
-                                    src={activeProject.image}
+                                    src={assetUrl(activeProject.image)}
                                     alt={activeProject.name}
-                                    className="absolute inset-0 w-full h-full object-cover opacity-25 filter blur-xs"
+                                    className="h-full w-full object-cover"
                                   />
-                                ) : null}
-
-                                <div className="z-10 flex flex-col items-center text-center gap-4 max-w-sm">
-                                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/[0.02] border border-white/5 text-[#00E5FF] shadow-inner" style={{ color }}>
-                                    <LucideIcons.Globe className="h-8 w-8 text-cyan-400" style={{ color }} />
-                                  </div>
-                                  <div>
-                                    <h5 className="font-sans text-sm font-bold text-white">
-                                      {activeProject.name}
-                                    </h5>
-                                    <p className="mt-2 text-xs leading-relaxed text-[#8080AA] font-light">
-                                      Proyek berbasis web interaktif. Klik tombol di bawah untuk membuka dan berinteraksi langsung dengan aplikasi web yang dihosting secara online.
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
+                                  <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[#080A12]/85 px-3 py-1 font-mono text-[11px] text-ink opacity-0 transition-opacity group-hover:opacity-100">
+                                    <ZoomIn className="h-3.5 w-3.5" /> Perbesar
+                                  </span>
+                                </button>
+                              )}
                             </div>
 
-                            {/* CTA Action Row */}
-                            <div className="flex gap-2">
+                            <p className="text-xs leading-relaxed text-muted">
+                              {activeProject.description}
+                            </p>
+
+                            <div className="flex flex-wrap gap-2">
                               <a
                                 href={activeProject.projectUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex-1 group cursor-pointer rounded-lg bg-white py-3 font-sans text-xs font-bold text-[#080810] shadow-md transition-all hover:bg-[#00ffa3] hover:shadow-[0_0_15px_rgba(0,255,163,0.3)] active:scale-95 uppercase tracking-wider flex items-center justify-center gap-2"
+                                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-candy-cyan px-4 py-2.5 text-xs font-semibold text-[#080A12] hover:bg-[#38BDF8]"
                               >
-                                <LucideIcons.ExternalLink className="h-4 w-4 icon-rotate-hover" />
-                                Kunjungi Website Live
+                                <ExternalLink className="h-4 w-4" /> Kunjungi Website Live
                               </a>
                               <button
-                                onClick={() => {
-                                  navigator.clipboard.writeText(activeProject.projectUrl!);
-                                  setCopiedPath(true);
-                                  setTimeout(() => setCopiedPath(false), 2000);
-                                }}
-                                className="px-4 cursor-pointer rounded-lg bg-white/[0.02] border border-white/5 font-mono text-[10px] font-bold text-[#8080AA] hover:text-white hover:border-[#ffffff]/15 transition-all flex items-center justify-center gap-1.5"
+                                type="button"
+                                onClick={() => handleCopy(activeProject.projectUrl!)}
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2.5 font-mono text-xs text-ink hover:border-candy-cyan/50"
                               >
                                 {copiedPath ? (
                                   <>
-                                    <LucideIcons.Check className="h-3.5 w-3.5 text-emerald-400" />
+                                    <Check className="h-3.5 w-3.5 text-emerald-400" />
                                     Tersalin
                                   </>
                                 ) : (
                                   <>
-                                    <LucideIcons.Copy className="h-3.5 w-3.5" />
+                                    <Copy className="h-3.5 w-3.5" />
                                     Salin Link
                                   </>
                                 )}
                               </button>
                             </div>
-
-                            <div className="rounded-lg bg-[#12121f]/50 border border-white/5 p-3.5 text-xs text-[#8080AA] font-light leading-relaxed text-justify">
-                              Sistem ini dideploy dan dihosting secara publik menggunakan platform cloud serverless (seperti GitHub Pages atau Vercel) untuk memastikan aksesibilitas instan.
-                            </div>
                           </div>
                         ) : (
-                          /* General Image Viewer */
                           <div className="flex flex-col gap-3">
                             {activeProject.image && (
-                              <div
-                                className="group/viewer relative overflow-hidden rounded-xl border border-white/10 bg-black cursor-pointer aspect-[16/10] flex items-center justify-center shadow-2xl"
-                                onClick={() => setZoomedImage({
-                                  url: activeProject.image!,
-                                  caption: activeProject.name
-                                })}
-                                title="Klik untuk memperbesar gambar"
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setZoomedImage({
+                                    url: activeProject.image!,
+                                    caption: activeProject.name,
+                                  })
+                                }
+                                className="group relative aspect-video w-full cursor-pointer overflow-hidden rounded-[12px] border border-line bg-black"
                               >
                                 <img
-                                  src={activeProject.image}
+                                  src={assetUrl(activeProject.image)}
                                   alt={activeProject.name}
-                                  className="h-full w-full object-contain scale-100 transition-transform duration-500 hover:scale-[1.02]"
+                                  className="h-full w-full object-contain"
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-4">
-                                  <span className="absolute top-3 right-3 rounded-full bg-black/60 p-2 text-white opacity-0 transition-opacity duration-300 group-hover/viewer:opacity-100">
-                                    <ZoomIn className="h-4.5 w-4.5" />
-                                  </span>
-                                  <p className="font-mono text-[10px] text-white flex items-center gap-1.5 font-bold">
-                                    <Sparkles className="h-3 w-3 text-[#00E5FF] animate-pulse" />
-                                    Dokumentasi Antarmuka Sistem
-                                  </p>
-                                </div>
-                              </div>
+                                <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[#080A12]/85 px-3 py-1 font-mono text-[11px] text-ink opacity-0 transition-opacity group-hover:opacity-100">
+                                  <ZoomIn className="h-3.5 w-3.5" /> Perbesar
+                                </span>
+                              </button>
                             )}
-                            <div className="rounded-lg bg-[#12121f]/50 border border-white/5 p-3.5 text-xs text-[#8080AA] font-light leading-relaxed text-justify">
-                              Dokumentasi visual antarmuka proyek dan hasil implementasi tugas untuk semester ini.
-                            </div>
+                            <p className="text-xs leading-relaxed text-muted">
+                              {activeProject.description}
+                            </p>
                           </div>
                         )}
                       </div>
-                    ) : (
-                      <div className="rounded-xl border border-dashed border-white/10 py-16 text-center text-xs font-mono text-[#8080AA]">
-                        Pilih proyek untuk melihat visualisasi media.
-                      </div>
-                    )}
+                    ) : null}
                   </div>
                 </motion.div>
               )}
-
-
             </AnimatePresence>
 
-            {/* Bottom Actions footer with prev/next navigation */}
-            {(() => {
-              const currentIndex = semesters.findIndex((s) => s.id === semester.id);
-              const prevSemester = currentIndex > 0 ? semesters[currentIndex - 1] : null;
-              const nextSemester = currentIndex < semesters.length - 1 ? semesters[currentIndex + 1] : null;
+            {/* Bottom Prev/Next Navigation */}
+            <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                {prevSemester && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onNavigate(prevSemester);
+                      setActiveTab("journal");
+                      setSelectedCourse(null);
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-[#080A12] px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-candy-cyan/50"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5 text-candy-cyan" />
+                    S{prevSemester.number}: {prevSemester.title}
+                  </button>
+                )}
+              </div>
 
-              return (
-                <div className="mt-12 flex flex-col gap-6 border-t border-white/5 pt-6">
-                  <div className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
-                    {/* Previous Button */}
-                    <div className="flex-1 text-left">
-                      {prevSemester ? (
-                        <button
-                          onClick={() => {
-                            onNavigate(prevSemester);
-                            setActiveTab("journal"); // Reset tab to journal
-                          }}
-                          className="group flex w-full cursor-pointer items-center gap-2.5 rounded-lg border border-white/5 bg-white/[0.01] p-3 text-left transition-all hover:border-white/10 hover:bg-white/[0.04] sm:w-auto"
-                        >
-                          <ArrowLeft className="h-4 w-4 shrink-0 text-[#8080AA] transition-transform group-hover:-translate-x-1" style={{ color }} />
-                          <div>
-                            <span className="block font-mono text-[9px] tracking-wider text-white/30 uppercase">Kembali</span>
-                            <span className="block font-sans text-xs font-bold text-white/80 group-hover:text-white line-clamp-1">
-                              S{prevSemester.number}: {prevSemester.title}
-                            </span>
-                          </div>
-                        </button>
-                      ) : (
-                        <div className="h-1" />
-                      )}
-                    </div>
+              <div className="flex items-center justify-center gap-1.5 font-mono text-[11px] text-muted">
+                <ShieldCheck className="h-3.5 w-3.5 text-candy-cyan" aria-hidden="true" />
+                Arsip Terverifikasi · Aliakbar
+              </div>
 
-                    {/* Tutup Button */}
-                    <button
-                      onClick={onClose}
-                      className="cursor-pointer rounded-lg bg-white px-8 py-3 text-center font-sans text-xs font-bold tracking-wider text-[#080810] uppercase transition-all hover:bg-[#00E5FF] active:scale-95"
-                    >
-                      Tutup Jurnal Detail
-                    </button>
-
-                    {/* Next Button */}
-                    <div className="flex-1 text-right flex justify-end">
-                      {nextSemester ? (
-                        <button
-                          onClick={() => {
-                            onNavigate(nextSemester);
-                            setActiveTab("journal"); // Reset tab to journal
-                          }}
-                          className="group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg border border-white/5 bg-white/[0.01] p-3 text-right transition-all hover:border-white/10 hover:bg-white/[0.04] sm:w-auto"
-                        >
-                          <div className="text-right">
-                            <span className="block font-mono text-[9px] tracking-wider text-white/30 uppercase">Lanjut</span>
-                            <span className="block font-sans text-xs font-bold text-white/80 group-hover:text-white line-clamp-1">
-                              S{nextSemester.number}: {nextSemester.title}
-                            </span>
-                          </div>
-                          <ArrowRight className="h-4 w-4 shrink-0 text-[#8080AA] transition-transform group-hover:translate-x-1" style={{ color: colorGlow }} />
-                        </button>
-                      ) : (
-                        <div className="h-1" />
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-center gap-1.5 font-mono text-[10px] text-white/20 uppercase">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#00FFA3]" />
-                    Verifikasi Integritas Data Portfolio
-                  </div>
-                </div>
-              );
-            })()}
+              <div className="flex justify-end">
+                {nextSemester && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onNavigate(nextSemester);
+                      setActiveTab("journal");
+                      setSelectedCourse(null);
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-[#080A12] px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-candy-cyan/50"
+                  >
+                    S{nextSemester.number}: {nextSemester.title}
+                    <ArrowRight className="h-3.5 w-3.5 text-candy-cyan" />
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </motion.div>
       </motion.div>
 
-      {/* LIGHTBOX OVERLAY VIEWER */}
+      {/* Lightbox */}
       <AnimatePresence>
         {zoomedImage && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={zoomedImage.caption}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[999] flex cursor-pointer flex-col items-center justify-center bg-black/98 p-4 backdrop-blur-lg"
             onClick={() => setZoomedImage(null)}
+            className="fixed inset-0 z-[60] flex cursor-pointer flex-col items-center justify-center bg-[#080A12]/95 p-4 backdrop-blur-md"
           >
             <button
-              className="absolute top-6 right-6 cursor-pointer rounded-full border border-white/10 bg-white/5 p-3 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              type="button"
               onClick={() => setZoomedImage(null)}
+              aria-label="Tutup pratinjau gambar"
+              className="absolute top-5 right-5 cursor-pointer rounded-full border border-line bg-panel p-2.5 text-ink hover:border-candy-cyan"
             >
-              <X className="h-6 w-6" />
+              <X className="h-5 w-5" />
             </button>
-
-            <motion.div
-              initial={{ scale: 0.95, y: 15 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: -10 }}
-              transition={{ type: "spring", damping: 25 }}
-              className="flex w-full max-w-4xl flex-col items-center gap-4 px-4"
+            <div
               onClick={(e) => e.stopPropagation()}
+              className="flex max-w-4xl cursor-default flex-col items-center gap-3"
             >
               <img
-                src={zoomedImage.url}
+                src={assetUrl(zoomedImage.url)}
                 alt={zoomedImage.caption}
-                className="max-h-[75vh] max-w-full rounded-xl border border-white/10 object-contain shadow-[0_0_80px_rgba(0,0,0,0.9)]"
+                className="max-h-[78vh] max-w-full rounded-[16px] border border-line object-contain"
               />
-              <p className="max-w-xl rounded-lg border border-white/5 bg-white/[0.02] px-5 py-3 text-center font-mono text-xs text-[#8080AA] shadow-lg">
+              <p className="rounded-full border border-line bg-panel px-4 py-2 font-mono text-xs text-muted">
                 {zoomedImage.caption}
               </p>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

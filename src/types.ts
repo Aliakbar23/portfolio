@@ -85,19 +85,60 @@ export interface Stats {
   lessons: string;
 }
 
-export interface AppAndroid {
+export type AppPlatform = "android" | "windows";
+
+export interface AppRelease {
   id: string;
   name: string;
+  platform: AppPlatform;
   fileName: string;
   fileUrl: string;
   description: string;
   version: string;
+  fileSize: string;
   status: "active" | "coming_soon";
+  image?: string;
+  sourceUrl?: string;
+  liveUrl?: string;
+  notesUrl?: string;
+}
+
+export type SourceCategory = "web" | "android" | "windows" | "ekstensi";
+
+export interface SourceProject {
+  id: string;
+  name: string;
+  description: string;
+  category: SourceCategory;
+  language: string;
+  tags: string[];
+  image?: string;
+  repo?: string;
+  liveUrl?: string;
+  note?: string;
+}
+
+export type SkillCategoryId = "agent" | "web" | "video" | "riset" | "hemat";
+
+export interface SkillEntry {
+  repo: string;
+  description: string;
+  category: SkillCategoryId;
+  install: string;
+  labels?: Array<"resmi" | "teruji" | "populer" | "komunitas">;
+  note?: string;
+}
+
+export interface SkillPack {
+  id: string;
+  title: string;
+  description: string;
+  accent: string;
+  repos: string[];
 }
 
 export interface PortfolioData {
   profile: Profile;
   semesters: Semester[];
   stats: Stats;
-  apps?: AppAndroid[];
 }

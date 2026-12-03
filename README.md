@@ -1,40 +1,41 @@
 <div align="center">
 
-# 📖 My Journey
+# Aliakbar (MAARB) — Portofolio Informatika
 
-*Dokumentasi perjalanan belajar saya — dari nol sampai bisa ship produk nyata.*
+*Catatan 6 semester Informatika, 12 repo publik, 22 skill open-source, dan aplikasi Android/Windows siap pasang.*
 
-[![Live](https://img.shields.io/badge/🌐_Live_Demo-my--journey--v--1.vercel.app-00D4FF?style=for-the-badge)](https://my-journey-v-1.vercel.app/)
-[![Made with](https://img.shields.io/badge/Built_with-Vibe_Coding-CC785C?style=for-the-badge&logo=anthropic&logoColor=white)](https://github.com/Aliakbar23)
+[![Live](https://img.shields.io/badge/Live_Site-ali--three--beta.vercel.app-C6F24E?style=for-the-badge)](https://ali-three-beta.vercel.app/)
+[![GitHub](https://img.shields.io/badge/GitHub-Aliakbar23-22D3EE?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Aliakbar23)
 
 </div>
 
 ---
 
-### `📌 Tentang Project`
+### Tentang Project
 
-> Web ini adalah catatan perjalanan belajar saya sebagai *Vibe Coder* — mulai dari hal kecil, eksperimen, sampai produk yang bisa dipakai orang.
+Portofolio statis multi-halaman (`Home`, `Kuliah`, `Source Code`, `Skill`, `APK`) untuk mendokumentasikan perjalanan belajar Informatika (2023–2027) sekaligus membagikan source code, skill AI agent, dan rilis aplikasi gratis.
 
 ```yaml
-type     : Learning Journey Log
-builder  : Aliakbar (Vibe Coder)
-stack    : HTML · CSS · JavaScript
+type     : Portofolio & Learning Journey (Statis)
+builder  : Aliakbar (MAARB)
+stack    : React 19 · TypeScript · Vite 6 · Tailwind CSS v4 · Motion
 deploy   : Vercel
-status   : Always updated ⚡
 ```
 
 ---
 
-### `🔗 Links`
+### Menjalankan Secara Lokal
 
-- 🌐 Live → [my-journey-v-1.vercel.app](https://my-journey-v-1.vercel.app/)
-- 👤 Profile → [github.com/Aliakbar23](https://github.com/Aliakbar23)
-- 💼 Portfolio → [ali-three-beta.vercel.app](https://ali-three-beta.vercel.app/)
+```bash
+npm install
+npm run dev
+npm run build
+```
 
 ---
 
-<div align="center">
+### Links
 
-*"Perjalanan seribu mil dimulai dari satu langkah — dan satu commit."*
-
-</div>
+- Live: [ali-three-beta.vercel.app](https://ali-three-beta.vercel.app/)
+- GitHub: [github.com/Aliakbar23](https://github.com/Aliakbar23)
+- TikTok: [tiktok.com/@maarb_p](https://www.tiktok.com/@maarb_p)

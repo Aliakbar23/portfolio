@@ -1,240 +1,252 @@
 @import "tailwindcss";
 
-:root {
-  --font-sans: "Syne", sans-serif;
-  --font-mono: "Syne Mono", monospace;
-  --font-body: "DM Sans", sans-serif;
+/* Self-hosted variable fonts (latin). Google Fonts <link> removed for LCP + privacy. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 400 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("./assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-:root {
-  --bg: #080810;
-  --bg2: #0d0d1a;
-  --surf: #12121f;
-  --surf2: #1a1a2e;
-  --b: rgba(255, 255, 255, 0.06);
-  --b2: rgba(255, 255, 255, 0.11);
-  --t: #f0f0ff;
-  --t2: #8080aa;
-  --t3: #40405a;
-  --s1: #ff4d6d;
-  --s1g: #ff8fa3;
-  --s2: #ff9e00;
-  --s2g: #ffca6e;
-  --s3: #c8f03c;
-  --s3g: #e0ff80;
-  --s4: #00e5ff;
-  --s4g: #80f0ff;
-  --s5: #bf6bff;
-  --s5g: #dfa8ff;
-  --s6: #00ffa3;
-  --s6g: #80ffd0;
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-html {
-  scroll-behavior: smooth;
+@theme {
+  --font-sans: "Bricolage Grotesque", "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg-base: #080a12;
+  --color-bg-panel: #10131f;
+  --color-bg-elevated: #161b2a;
+
+  --color-ink: #f4f1ea;
+  --color-muted: #9aa3b8;
+  --color-panel: #10131f;
+  --color-line: #2a3447;
+  --color-candy-lime: #c6f24e;
+  --color-candy-cyan: #22d3ee;
+  --color-candy-pink: #ff7ac6;
+  --color-candy-orange: #ffa45c;
+  --color-candy-indigo: #8b93ff;
 }
 
-body {
-  font-family: "DM Sans", sans-serif;
-  background-color: var(--bg);
-  color: var(--t);
-  overflow-x: hidden;
+/* Shape system: cards 22px, media inside cards 12px, interactive controls pill. */
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    background-color: #080a12;
+    color: #f4f1ea;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #080a12;
+    color: #f4f1ea;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: rgba(198, 242, 78, 0.28);
+    color: #f4f1ea;
+  }
+
+  :focus-visible {
+    outline: 2px solid #c6f24e;
+    outline-offset: 2px;
+  }
 }
 
-/* ── Custom Selection Style ── */
-::selection {
-  background: rgba(0, 229, 255, 0.3);
-  color: #fff;
+@layer components {
+  .play-card {
+    border: 2px solid var(--color-line);
+    border-radius: 22px;
+    background-color: var(--color-panel);
+    box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45);
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  @media (hover: hover) {
+    .play-card:hover {
+      transform: translate(-2px, -2px);
+      border-color: var(--accent, #22d3ee);
+      box-shadow: 8px 8px 0 var(--accent, #22d3ee);
+    }
+  }
+
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 2px solid #080a12;
+    border-radius: 999px;
+    background-color: var(--color-candy-lime);
+    padding: 0.3rem 0.75rem;
+    color: #080a12;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    transform: rotate(-2deg);
+    box-shadow: 3px 3px 0 #080a12;
+  }
+
+  .btn-pop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    border: 2px solid #080a12;
+    border-radius: 999px;
+    background-color: var(--color-candy-lime);
+    color: #080a12;
+    font-weight: 700;
+    box-shadow: 4px 4px 0 #080a12;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .btn-pop:hover {
+    transform: translate(-1px, -1px);
+    background-color: #d7ff5f;
+    box-shadow: 5px 5px 0 #080a12;
+  }
+
+  .btn-pop:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #080a12;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    border: 2px solid var(--color-line);
+    border-radius: 999px;
+    background-color: rgba(16, 19, 31, 0.8);
+    color: var(--color-ink);
+    font-weight: 600;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--color-candy-lime);
+    background-color: #161b2a;
+    color: var(--color-candy-lime);
+  }
+
+  .btn-ghost:active {
+    transform: translate(1px, 1px);
+  }
 }
 
-/* ── Grain ── */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 9000;
-  opacity: 0.35;
+/* ── Fixed Editorial Studio Grid & Subtle Grain ── */
+.studio-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(244, 241, 234, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 241, 234, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 15%, #000 30%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 15%, #000 30%, transparent 92%);
 }
 
-/* ── Hide scrollbar entirely for clean aesthetics but keep utility ── */
+.studio-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* ── Custom Scrollbar ── */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg);
+  background: #080a12;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--b2);
-  border-radius: 3px;
+  background: #2a3447;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--t3);
+  background: #3f4b63;
 }
 
-
-
-/* ── Marquee Animation ── */
-@keyframes marquee {
-  0% {
+/* ── Quiz Feedback Animations ── */
+@keyframes quiz-shake {
+  0%,
+  100% {
     transform: translateX(0);
   }
-
-  100% {
-    transform: translateX(-25%);
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
   }
 }
 
-/* ── Shake Animation (Wrong Answer) ── */
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  75% { transform: translateX(6px); }
+.animate-quiz-shake {
+  animation: quiz-shake 0.18s ease-in-out 2;
 }
 
-.animate-shake {
-  animation: shake 0.2s ease-in-out 2;
+/* ── Header life: slow brand ornament ── */
+.header-sparkle {
+  animation: header-spin 26s linear infinite;
+  transform-origin: 50% 50%;
 }
 
-/* ── Pulse Glow (Correct Answer) ── */
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
-  }
-  50% {
-    box-shadow: 0 0 25px rgba(16, 185, 129, 0.8);
-  }
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 1.5s infinite;
-}
-
-/* ── Moving Ambient Glow Blobs ── */
-@keyframes float-slow-1 {
-  0%, 100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  33% {
-    transform: translate(40px, -60px) scale(1.15);
-  }
-  66% {
-    transform: translate(-30px, 30px) scale(0.9);
-  }
-}
-
-@keyframes float-slow-2 {
-  0%, 100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  50% {
-    transform: translate(-50px, 50px) scale(1.2);
-  }
-}
-
-.animate-float-1 {
-  animation: float-slow-1 14s ease-in-out infinite;
-}
-
-.animate-float-2 {
-  animation: float-slow-2 18s ease-in-out infinite;
-}
-
-/* ── Shimmer Sweep (Metal/Glass shine) — plays ONCE only on entry ── */
-@keyframes shimmer-sweep {
-  0% { left: -150%; opacity: 1; }
-  80% { opacity: 1; }
-  100% { left: 150%; opacity: 0; }
-}
-
-.animate-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-
-.animate-shimmer::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -150%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.07) 20%,
-    rgba(255, 255, 255, 0.18) 50%,
-    rgba(255, 255, 255, 0.07) 80%,
-    transparent
-  );
-  transform: skewX(-20deg);
-  /* Play once, then stay at the end position (opacity 0) */
-  animation: shimmer-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.2s 1 forwards;
-  pointer-events: none;
-}
-
-/* ── Icon Rotator & Cyber Bounce ── */
-.icon-rotate-hover {
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
-}
-
-.group:hover .icon-rotate-hover,
-button:hover .icon-rotate-hover {
-  transform: rotate(360deg) scale(1.15);
-}
-
-.icon-pulse-glowing {
-  animation: icon-pulse-glowing 2s infinite ease-in-out;
-}
-
-@keyframes icon-pulse-glowing {
-  0%, 100% {
-    filter: drop-shadow(0 0 2px currentColor) opacity(0.8);
-  }
-  50% {
-    filter: drop-shadow(0 0 10px currentColor) opacity(1);
-  }
-}
-
-/* ── Cyber Option Glow Slide ── */
-.option-btn {
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.option-btn::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 3px;
-  background: currentColor;
-  opacity: 0;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  transform: scaleY(0);
-}
-
-.option-btn:hover::before {
-  opacity: 1;
-  transform: scaleY(1);
-}
-
-/* ── Slow Spin for Cyber Icons ── */
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
+@keyframes header-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-.animate-spin-slow {
-  animation: spin-slow 12s linear infinite;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .header-sparkle {
+    animation: none;
+  }
+
+  .play-card:hover,
+  .btn-pop:hover,
+  .btn-pop:active {
+    transform: none;
+  }
+
+  .animate-quiz-shake {
+    animation: none;
+  }
 }

@@ -1,43 +1,57 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Aliakbar — Learning Journey Portfolio</title>
-    
-    <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#080810" />
+    <title>Aliakbar (MAARB) · Portofolio Informatika</title>
+    <meta
+      name="description"
+      content="Portofolio Aliakbar: catatan 6 semester Informatika, 12 repo siap dibaca, 22 skill open-source, dan aplikasi Android/Windows siap pasang."
+    />
+    <meta name="author" content="Aliakbar (MAARB)" />
+    <meta
+      name="keywords"
+      content="Aliakbar, MAARB, Portofolio Informatika, Source Code, Skill AI Agent, APK Android, My Journey"
+    />
+    <link rel="canonical" href="https://ali-three-beta.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="Aliakbar (MAARB)" />
+    <meta property="og:url" content="https://ali-three-beta.vercel.app/" />
+    <meta property="og:title" content="Aliakbar (MAARB) · Portofolio Informatika" />
+    <meta
+      property="og:description"
+      content="Portofolio Aliakbar: catatan 6 semester Informatika, 12 repo siap dibaca, 22 skill open-source, dan aplikasi Android/Windows siap pasang."
+    />
+    <meta property="og:image" content="https://ali-three-beta.vercel.app/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Aliakbar (MAARB) · Portofolio Informatika" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Aliakbar (MAARB) · Portofolio Informatika" />
+    <meta
+      name="twitter:description"
+      content="Portofolio Aliakbar: catatan 6 semester Informatika, 12 repo siap dibaca, 22 skill open-source, dan aplikasi Android/Windows siap pasang."
+    />
+    <meta name="twitter:image" content="https://ali-three-beta.vercel.app/og-cover.png" />
+    <meta name="theme-color" content="#080A12" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="My Journey" />
-    
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
-    <link rel="manifest" href="/manifest.json" />
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Syne+Mono&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
-    <style>
-      body {
-        background-color: #080810;
-      }
-    </style>
+    <link rel="icon" type="image/png" href="./logo.png" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.json" />
   </head>
-  <body>
+  <body class="bg-[#080A12] text-[#F4F1EA] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    
-    <!-- Service Worker Registration -->
     <script>
-      if ('serviceWorker' in navigator) {
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
-            .then(reg => console.log('Service Worker registered successfully!', reg))
-            .catch(err => console.error('Service Worker registration failed:', err));
+          navigator.serviceWorker.register('./sw.js')
+            .catch(() => {});
         });
       }
     </script>
   </body>
 </html>
-

@@ -1,11 +1,12 @@
 {
-  "name": "Aliakbar — Learning Journey Portfolio",
-  "short_name": "My Journey",
-  "description": "Learning Journey Portfolio of Aliakbar",
+  "name": "Aliakbar (MAARB) · Portofolio Informatika",
+  "short_name": "MAARB",
+  "description": "Catatan 6 semester Informatika, 12 repo publik, 22 skill open-source, dan aplikasi siap pasang.",
+  "lang": "id",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080810",
-  "theme_color": "#080810",
+  "background_color": "#080A12",
+  "theme_color": "#080A12",
   "orientation": "portrait-primary",
   "icons": [
     {
