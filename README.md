@@ -18,7 +18,7 @@ Portofolio statis multi-halaman (`Home`, `Kuliah`, `Source Code`, `Skill`, `APK`
 type     : Portofolio & Learning Journey (Statis)
 builder  : Aliakbar (MAARB)
 stack    : React 19 · TypeScript · Vite 6 · Tailwind CSS v4 · Motion
-deploy   : Vercel
+deploy   : Github
 ```
 
 ---
@@ -35,6 +35,5 @@ npm run build
 
 ### Links
 
-- Live: [ali-three-beta.vercel.app](https://ali-three-beta.vercel.app/)
 - GitHub: [github.com/Aliakbar23](https://github.com/Aliakbar23)
 - TikTok: [tiktok.com/@maarb_p](https://www.tiktok.com/@maarb_p)
