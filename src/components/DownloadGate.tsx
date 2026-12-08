@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Download, Lock, X } from "lucide-react";
+import { trackDownload } from "../utils/stats";
 import TikTokIcon from "./TikTokIcon";
 
 interface DownloadGateProps {
@@ -166,6 +167,7 @@ export default function DownloadGate({
                 event.preventDefault();
                 return;
               }
+              void trackDownload();
               if (closeTimerRef.current !== null) {
                 window.clearTimeout(closeTimerRef.current);
               }

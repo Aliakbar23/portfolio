@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { MotionConfig, motion } from "motion/react";
 import Footer from "./components/Footer";
+import LiveStats from "./components/LiveStats";
 import Navbar from "./components/Navbar";
 import ApkPage from "./pages/ApkPage";
 import HomePage from "./pages/HomePage";
@@ -82,6 +83,7 @@ export default function App() {
         </motion.main>
 
         <Footer profile={profile} onNavigate={navigate} />
+        <LiveStats />
       </div>
     </MotionConfig>
   );
