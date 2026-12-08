@@ -127,6 +127,7 @@ export interface SkillEntry {
   install: string;
   labels?: Array<"resmi" | "teruji" | "populer" | "komunitas">;
   note?: string;
+  featured?: boolean;
 }
 
 export interface SkillPack {

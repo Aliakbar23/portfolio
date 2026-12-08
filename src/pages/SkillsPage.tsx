@@ -103,18 +103,20 @@ export default function SkillsPage() {
   };
 
   const search = query.trim().toLowerCase();
-  const visible = skillEntries.filter((entry) => {
-    const matchCategory =
-      category === "semua" || entry.category === category;
-    const matchLabel =
-      label === "semua" || entry.labels?.includes(label) === true;
-    const matchSearch =
-      !search ||
-      `${entry.repo} ${entry.description} ${entry.install} ${entry.note ?? ""}`
-        .toLowerCase()
-        .includes(search);
-    return matchCategory && matchLabel && matchSearch;
-  });
+  const visible = skillEntries
+    .filter((entry) => {
+      const matchCategory =
+        category === "semua" || entry.category === category;
+      const matchLabel =
+        label === "semua" || entry.labels?.includes(label) === true;
+      const matchSearch =
+        !search ||
+        `${entry.repo} ${entry.description} ${entry.install} ${entry.note ?? ""}`
+          .toLowerCase()
+          .includes(search);
+      return matchCategory && matchLabel && matchSearch;
+    })
+    .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
 
   const resetFilters = () => {
     setQuery("");
@@ -332,7 +334,9 @@ export default function SkillsPage() {
               <article
                 key={entry.repo}
                 style={{ "--accent": meta.accent } as CSSProperties}
-                className="play-card flex flex-col p-5"
+                className={`play-card flex flex-col p-5 ${
+                  entry.featured ? "md:col-span-2 xl:col-span-3" : ""
+                }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span

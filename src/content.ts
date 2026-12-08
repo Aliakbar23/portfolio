@@ -170,6 +170,16 @@ export const skillCategories: Array<{
 
 export const skillEntries: SkillEntry[] = [
   {
+    repo: "Jakeschincariol/replica-skill",
+    description:
+      "Sebelas skill untuk membongkar lalu membangun ulang aplikasi: recon, arsitektur, desain, build, backend, tes, brand, sampai deploy.",
+    category: "agent",
+    install: "npx skills add Jakeschincariol/replica-skill",
+    labels: ["populer"],
+    note: "Mulai dari /replica-recon, lalu jalankan berurutan. Butuh Python 3.8+.",
+    featured: true,
+  },
+  {
     repo: "anthropics/skills",
     description:
       "Skill resmi Anthropic untuk dokumen Word/PDF/Excel/PPT, kanvas desain, pembuat MCP, dan pembuat skill baru.",
@@ -389,6 +399,18 @@ export const skillPacks: SkillPack[] = [
 ];
 
 export const appReleases: AppRelease[] = [
+  {
+    id: "mpvdroid",
+    name: "MpvDroid",
+    platform: "android",
+    fileName: "MpvDroid-v1.0.0.apk",
+    fileUrl: "/download/app-release.apk",
+    description:
+      "Pemutar video Android berbasis mpv dan Flutter. Membuka hampir semua format video dan subtitle tanpa perlu konversi, ringan untuk file besar.",
+    version: "v1.0.0",
+    fileSize: "93 MB",
+    status: "active",
+  },
   {
     id: "bacaku",
     name: "BacaKu",

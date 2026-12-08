@@ -46,7 +46,7 @@ export default function ApkPage({ tiktokUrl }: ApkPageProps) {
             <span className="block text-candy-orange">langsung pakai.</span>
           </>
         }
-        description="Dua APK Android dan satu installer Windows, siap dipasang hari ini. Versi, ukuran, dan source ada di tiap kartu."
+        description="Tiga APK Android dan satu installer Windows, siap dipasang hari ini. Versi, ukuran, dan source ada di tiap kartu."
       >
         <div className="mt-7 flex flex-wrap gap-2">
           {(["android", "windows"] as AppPlatform[]).map((item) => {
