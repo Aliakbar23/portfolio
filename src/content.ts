@@ -411,6 +411,7 @@ export const appReleases: AppRelease[] = [
     version: "v1.0.0",
     fileSize: "93 MB",
     status: "active",
+    image: "/projects/mpvdroid.webp",
     sourceUrl: "https://github.com/Aliakbar23/MpvDroid",
     notesUrl: "https://github.com/Aliakbar23/MpvDroid/releases/tag/v1.0.0",
   },
