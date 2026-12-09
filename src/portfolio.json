@@ -370,7 +370,6 @@
           "name": "Website Interaktif Client-Side Programming (UAS-CSP)",
           "description": "Aplikasi web interaktif client-side yang dikembangkan menggunakan HTML5, CSS3, dan JavaScript DOM Manipulation modern sebagai tugas akhir (UAS) mata kuliah Client Side Programming.",
           "image": "/sem3_csp.png",
-          "projectUrl": "https://aliakbar23.github.io/UAS-CSP/",
           "tags": [
             "HTML5",
             "CSS3",
@@ -382,7 +381,6 @@
           "name": "Website Portofolio Responsif · Bootstrap",
           "description": "Website portofolio pribadi responsif yang dirancang menggunakan framework CSS Bootstrap. Memanfaatkan sistem grid Bootstrap, komponen navigasi, dan tata letak yang mobile-friendly.",
           "image": "/sem3_bootstrap.png",
-          "projectUrl": "https://boostrap-blush.vercel.app/",
           "tags": [
             "Bootstrap",
             "CSS Framework",
@@ -566,7 +564,6 @@
           "name": "Website Dark Blush Landing Page",
           "description": "Desain dan implementasi landing page bertema 'Dark Blush' yang memadukan desain antarmuka gelap minimalis dengan aksen warna merah muda (blush pink) yang elegan. Menerapkan tata letak responsif, efek glassmorphism, dan micro-animations interaktif.",
           "image": "/sem4_darkkk_blush.png",
-          "projectUrl": "https://darkkk-blush.vercel.app/",
           "tags": [
             "Web Design",
             "Responsive UI",
@@ -590,7 +587,7 @@
         },
         {
           "url": "/sem4_darkkk_blush.png",
-          "caption": "Desain Landing Page Bernuansa Gelap dan Aksen Blush Pink Elegan (darkkk-blush.vercel.app)"
+          "caption": "Desain Landing Page Bernuansa Gelap dan Aksen Blush Pink Elegan"
         }
       ],
       "courses": [
@@ -718,7 +715,6 @@
           "name": "Website Money Management · Expense Tracker",
           "description": "Aplikasi web pencatatan keuangan pribadi interaktif. Membantu pengguna memonitor pengeluaran harian, merencanakan anggaran bulanan, serta menganalisis pola alokasi dana menggunakan visualisasi diagram grafik yang modern dan responsif.",
           "image": "/sem5_money_management.png",
-          "projectUrl": "https://moneymanagement-pe4skuo4m-aliakbar23s-projects.vercel.app/",
           "tags": [
             "React",
             "Vite",

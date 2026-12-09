@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-journey-cache-v9";
+const CACHE_NAME = "my-journey-cache-v10";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
@@ -45,6 +45,32 @@ self.addEventListener("fetch", (event) => {
 
   // Skip video, audio, and apk files from being cached by Service Worker to avoid range/size errors
   if (event.request.url.match(/\.(mp4|webm|ogg|mp3|wav|apk)$/i)) {
+    return;
+  }
+
+  // HTML/navigation: network-first, so a visitor always gets the freshly
+  // deployed index.html (which points at the new hashed assets) and falls back
+  // to the cached copy only when offline.
+  const isHtmlRequest =
+    event.request.mode === "navigate" ||
+    (event.request.headers.get("accept") || "").includes("text/html");
+
+  if (isHtmlRequest) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() =>
+          caches.match(event.request).then((cached) => cached || caches.match("/"))
+        )
+    );
     return;
   }
 
