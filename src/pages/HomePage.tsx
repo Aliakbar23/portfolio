@@ -73,7 +73,7 @@ export default function HomePage({
       route: "apk",
       number: "04",
       title: "APK",
-      description: `${appReleases.length} rilis siap pasang: BacaKu, AgriLog, dan Pintas.`,
+      description: `${appReleases.length} rilis siap pasang: MpvDroid, BacaKu, AgriLog, dan Pintas.`,
       icon: Smartphone,
       accent: "#FFA45C",
     },

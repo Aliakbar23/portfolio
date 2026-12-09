@@ -407,9 +407,9 @@ export const appReleases: AppRelease[] = [
     fileUrl:
       "https://github.com/Aliakbar23/MpvDroid/releases/download/v1.0.0/app-release.apk",
     description:
-      "Pemutar video dan foto Android (Flutter, engine media_kit/mpv). Jelajahi media di perangkat, buka file lokal, putar URL .mp4/.m3u8, atau tempel share link YouTube.",
-    version: "v1.0.0",
-    fileSize: "93 MB",
+      "Pemutar video & foto Android berbasis libmpv (Flutter). Update terbaru: pencarian & sortir tanggal, resume playback, skip intro, gesture 2.0x/volume/kecerahan, subtitle .srt/.ass/.vtt, serta streaming URL & YouTube.",
+    version: "v1.0.0 · Update",
+    fileSize: "94 MB",
     status: "active",
     image: "/projects/mpvdroid.webp",
     sourceUrl: "https://github.com/Aliakbar23/MpvDroid",

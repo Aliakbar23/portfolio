@@ -158,8 +158,6 @@ export default function DownloadGate({
           <a
             href={opened ? href : undefined}
             download={opened && !external ? download : undefined}
-            target={opened && external ? "_blank" : undefined}
-            rel={opened && external ? "noopener noreferrer" : undefined}
             aria-disabled={!opened}
             tabIndex={opened ? undefined : -1}
             onClick={(event) => {
